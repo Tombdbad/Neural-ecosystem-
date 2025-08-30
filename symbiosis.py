@@ -774,9 +774,12 @@ class KnowledgeKeeper:
         # This will be enhanced with LLM analysis in future prompts
         return analysis
     
-    def pattern_recognition(self) -> Dict[str, Any]:
+    def pattern_recognition(self, time_step: int = None) -> Dict[str, Any]:
         """
         Recognize emerging patterns in the ecosystem.
+        
+        Args:
+            time_step (int, optional): Current simulation time step
         
         Returns:
             dict: Recognized patterns and insights
@@ -788,13 +791,17 @@ class KnowledgeKeeper:
             "emergence_indicators": {}
         }
         
+        # Use time_step if provided, otherwise use model steps
+        current_step = time_step if time_step is not None else (self.model.steps if hasattr(self.model, 'steps') else 0)
+        
         # Analyze behavioral patterns
         for pattern_key, data in self.wisdom_accumulation.items():
             if data["frequency"] > 5:  # Significant pattern
                 patterns["behavioral_patterns"][pattern_key] = {
                     "frequency": data["frequency"],
                     "success_rate": data["success_rate"],
-                    "reliability": min(1.0, data["frequency"] / 20.0)
+                    "reliability": min(1.0, data["frequency"] / 20.0),
+                    "last_observed": current_step
                 }
         
         # Analyze social patterns
