@@ -240,6 +240,12 @@ class SystemResourceManager:
         return recommendations
 
 
+import time
+import psutil
+import numpy as np
+from typing import Dict, List, Any
+
+
 class SystemResourceManager:
     """
     System-level resource manager for the Neural Ecosystem.
@@ -283,6 +289,95 @@ class SystemResourceManager:
         self.hibernation_enabled = False
         self.compression_enabled = False
         self.load_balancing_active = False
+        
+        print("SystemResourceManager initialized - monitoring system resources")
+    
+    def step(self):
+        """Update resource manager for one simulation step."""
+        self._monitor_resources()
+        self._optimize_performance()
+    
+    def _monitor_resources(self):
+        """Monitor system resources."""
+        try:
+            cpu_percent = psutil.cpu_percent(interval=0.1)
+            memory = psutil.virtual_memory()
+            
+            self.cpu_usage_history.append(cpu_percent)
+            self.memory_usage_history.append(memory.percent)
+            
+            # Limit history size
+            if len(self.cpu_usage_history) > 100:
+                self.cpu_usage_history.pop(0)
+            if len(self.memory_usage_history) > 100:
+                self.memory_usage_history.pop(0)
+            
+            # Update system health
+            self._calculate_system_health(cpu_percent, memory.percent)
+            
+        except Exception as e:
+            print(f"Resource monitoring error: {e}")
+    
+    def _calculate_system_health(self, cpu_percent: float, memory_percent: float):
+        """Calculate overall system health score."""
+        cpu_health = max(0, 1.0 - (cpu_percent / 100.0))
+        memory_health = max(0, 1.0 - (memory_percent / 100.0))
+        
+        self.system_health = (cpu_health + memory_health) / 2.0
+        
+        # Update performance mode based on health
+        if self.system_health > 0.8:
+            self.performance_mode = "normal"
+        elif self.system_health > 0.6:
+            self.performance_mode = "optimized"
+        else:
+            self.performance_mode = "degraded"
+    
+    def _optimize_performance(self):
+        """Optimize performance based on current conditions."""
+        current_time = time.time()
+        
+        # Only optimize every 5 seconds
+        if current_time - self.last_optimization < 5.0:
+            return
+        
+        self.last_optimization = current_time
+        
+        # Adjust scaling factor based on performance
+        if self.performance_mode == "degraded":
+            self.scaling_factor = 0.5
+        elif self.performance_mode == "optimized":
+            self.scaling_factor = 0.8
+        else:
+            self.scaling_factor = 1.0
+    
+    def get_system_health(self) -> float:
+        """Get current system health score."""
+        return self.system_health
+    
+    def get_resource_status(self) -> Dict[str, Any]:
+        """Get current resource status."""
+        try:
+            cpu_percent = psutil.cpu_percent()
+            memory = psutil.virtual_memory()
+            
+            return {
+                "cpu_usage": cpu_percent,
+                "memory_usage": memory.percent,
+                "available_memory_gb": memory.available / (1024**3),
+                "system_health": self.system_health,
+                "performance_mode": self.performance_mode,
+                "scaling_factor": self.scaling_factor
+            }
+        except Exception:
+            return {
+                "cpu_usage": 0,
+                "memory_usage": 0,
+                "available_memory_gb": 0,
+                "system_health": self.system_health,
+                "performance_mode": self.performance_mode,
+                "scaling_factor": self.scaling_factor
+            }
         
         print("SystemResourceManager initialized - monitoring system resources")
         self._initial_system_check()

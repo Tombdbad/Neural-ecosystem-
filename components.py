@@ -2279,6 +2279,141 @@ class CommunicationSystem(ComponentBase):
 
         return []
 
+    def initiate_communication(self, target_entity):
+        """
+        Initiate communication with another entity.
+        
+        Args:
+            target_entity: The entity to communicate with
+        """
+        if not hasattr(target_entity, 'communication_system'):
+            return
+        
+        # Get current internal state for authentic expression
+        internal_state = {
+            "timestamp": self.last_updated,
+            "emotions": {
+                "contentment": getattr(self.owner, 'neurochemical_system', {}).chemicals.get("contentment", 0.5) if hasattr(self.owner, 'neurochemical_system') else 0.5,
+                "empathy": getattr(self.owner, 'neurochemical_system', {}).chemicals.get("empathy", 0.5) if hasattr(self.owner, 'neurochemical_system') else 0.5,
+                "curiosity": getattr(self.owner, 'neurochemical_system', {}).chemicals.get("curiosity", 0.5) if hasattr(self.owner, 'neurochemical_system') else 0.5
+            },
+            "energy": getattr(self.owner, 'energy', 100)
+        }
+        
+        # Express authentically
+        expression = self.genuine_expression(internal_state, str(target_entity.unique_id))
+        
+        # Create message
+        message = {
+            "sender_id": self.owner.unique_id,
+            "timestamp": self.last_updated,
+            "content": expression,
+            "message_type": "authentic_expression"
+        }
+        
+        # Send to target entity
+        if not hasattr(target_entity.communication_system, 'incoming_messages'):
+            target_entity.communication_system.incoming_messages = []
+        
+        target_entity.communication_system.incoming_messages.append(message)
+        
+        # Track sent messages
+        if not hasattr(self, 'messages_sent'):
+            self.messages_sent = 0
+        self.messages_sent += 1
+    
+    def process_message(self, message):
+        """
+        Process an incoming message with empathetic listening.
+        
+        Args:
+            message: The message to process
+        """
+        if not hasattr(self, 'messages_received'):
+            self.messages_received = 0
+        self.messages_received += 1
+        
+        # Process with empathetic listening
+        sender_id = message.get("sender_id", "unknown")
+        communication_content = message.get("content", {})
+        
+        # Listen empathetically
+        understanding = self.empathetic_listening(communication_content, sender_id)
+        
+        # Generate emotional resonance if applicable
+        if "emotions" in communication_content.get("emotional_content", {}):
+            other_emotions = {"emotions": communication_content["emotional_content"]["expressed_feelings"]}
+            resonance = self.emotional_resonance(other_emotions, sender_id)
+            
+            # Update connection joy based on resonance
+            if resonance.get("connection_deepening", False):
+                self.connection_joy += 0.1
+                self.connection_joy = np.clip(self.connection_joy, 0, 1)
+        
+        # Collaborative meaning-making for meaningful conversations
+        if understanding.get("understanding_depth", 0) > 0.6:
+            conversation_context = {
+                "timestamp": message.get("timestamp", 0),
+                "topic": "authentic_sharing",
+                "insights": [understanding.get("empathetic_response", {}).get("acknowledgment", "")]
+            }
+            self.collaborative_meaning_making(conversation_context, sender_id)
+    
+    def get_status(self):
+        """
+        Get current communication system status.
+        
+        Returns:
+            dict: Current status metrics
+        """
+        # Calculate average trust level
+        avg_trust = np.mean(list(self.trust_levels.values())) if self.trust_levels else 0.5
+        
+        # Calculate authenticity score based on expression fulfillment
+        authenticity_score = min(1.0, self.expression_authenticity + self.expression_fulfillment * 0.3)
+        
+        # Calculate empathy score
+        empathy_score = min(1.0, self.empathy_resonance + self.listening_satisfaction * 0.2)
+        
+        # Calculate clarity score based on shared languages development
+        clarity_score = min(1.0, 0.7 + len(self.shared_languages) * 0.1)
+        
+        # Conflict resolution metrics
+        conflict_attempts = len([h for h in self.conflict_resolution_history 
+                               if h.get("approach", {}).get("growth_perspective", False)])
+        conflict_successes = len([h for h in self.conflict_resolution_history 
+                                if h.get("outcome", {}).get("relationship_deepening", False)])
+        
+        return {
+            "authenticity_score": authenticity_score,
+            "empathy_score": empathy_score,
+            "clarity_score": clarity_score,
+            "trust_level": avg_trust,
+            "emotional_resonance": self.connection_joy,
+            "conflict_resolution_success": conflict_successes,
+            "conflict_attempts": max(1, conflict_attempts),  # Avoid division by zero
+            "messages_sent": getattr(self, 'messages_sent', 0),
+            "messages_received": getattr(self, 'messages_received', 0)
+        }
+    
+    def step(self):
+        """Update communication system for one simulation step."""
+        super().step()
+        
+        # Initialize incoming messages if not exists
+        if not hasattr(self, 'incoming_messages'):
+            self.incoming_messages = []
+        
+        # Initialize message counters if not exists
+        if not hasattr(self, 'messages_sent'):
+            self.messages_sent = 0
+        if not hasattr(self, 'messages_received'):
+            self.messages_received = 0
+        
+        # Natural development of communication skills
+        self.listening_skill = min(1.0, self.listening_skill + 0.001)
+        self.empathy_resonance = min(1.0, self.empathy_resonance + 0.001)
+
     def serialize(self) -> Dict:
         """Serialize communication system state."""
         return {
@@ -2291,7 +2426,9 @@ class CommunicationSystem(ComponentBase):
             "shared_languages": self.shared_languages,
             "listening_satisfaction": self.listening_satisfaction,
             "expression_fulfillment": self.expression_fulfillment,
-            "connection_joy": self.connection_joy
+            "connection_joy": self.connection_joy,
+            "messages_sent": getattr(self, 'messages_sent', 0),
+            "messages_received": getattr(self, 'messages_received', 0)
         }
 
     def deserialize(self, data: Dict):
@@ -2306,3 +2443,6 @@ class CommunicationSystem(ComponentBase):
         self.listening_satisfaction = data.get("listening_satisfaction", 0.0)
         self.expression_fulfillment = data.get("expression_fulfillment", 0.0)
         self.connection_joy = data.get("connection_joy", 0.0)
+        self.messages_sent = data.get("messages_sent", 0)
+        self.messages_received = data.get("messages_received", 0)
+        self.incoming_messages = []

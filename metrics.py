@@ -479,3 +479,164 @@ class EmergenceTracker:
         # Lower volatility = higher stability
         stability = 1.0 - float(min(1.0, float(volatility) * 2.0))
         return float(stability)
+"""
+Emergence tracking and metrics collection for the Neural Ecosystem.
+Mesa 3.2.0 compatible implementation for monitoring system patterns.
+"""
+
+import numpy as np
+from typing import Dict, List, Any, Optional
+
+
+class EmergenceTracker:
+    """
+    Emergence Tracker for monitoring ecosystem patterns and emergent behaviors.
+    
+    Tracks patterns across agents and their interactions to identify
+    emergent phenomena in the neural ecosystem.
+    """
+    
+    def __init__(self, model):
+        """
+        Initialize emergence tracker.
+        
+        Args:
+            model: The Mesa model instance
+        """
+        self.model = model
+        self.initialized_at = model.steps if hasattr(model, 'steps') else 0
+        
+        # Emergence tracking
+        self.emergence_patterns = []
+        self.complexity_history = []
+        self.interaction_networks = {}
+        self.behavioral_clusters = {}
+        
+        # Metrics
+        self.emergence_score = 0.0
+        self.complexity_level = 0.0
+        self.network_connectivity = 0.0
+        self.behavioral_diversity = 0.0
+        
+        print("EmergenceTracker initialized - monitoring ecosystem patterns")
+    
+    def step(self):
+        """Update emergence tracker for one simulation step."""
+        if hasattr(self.model, 'agents') and len(self.model.agents) > 0:
+            self._track_emergence_patterns()
+            self._calculate_emergence_metrics()
+    
+    def _track_emergence_patterns(self):
+        """Track emergence patterns across agents."""
+        # Track agent interactions
+        agent_count = len(self.model.agents)
+        if agent_count < 2:
+            return
+        
+        # Calculate interaction potential
+        interactions = 0
+        for agent in self.model.agents:
+            if hasattr(agent, 'pos') and agent.pos:
+                try:
+                    neighbors = self.model.grid.get_neighbors(
+                        agent.pos, moore=True, include_center=False
+                    )
+                    interactions += len(neighbors)
+                except:
+                    pass
+        
+        # Track behavioral diversity
+        if hasattr(list(self.model.agents)[0], 'neurochemical_system'):
+            self._track_behavioral_diversity()
+        
+        # Record patterns
+        pattern_record = {
+            "timestamp": self.model.steps,
+            "agent_count": agent_count,
+            "interactions": interactions,
+            "behavioral_diversity": self.behavioral_diversity
+        }
+        
+        self.emergence_patterns.append(pattern_record)
+        
+        # Limit history size
+        if len(self.emergence_patterns) > 200:
+            self.emergence_patterns.pop(0)
+    
+    def _track_behavioral_diversity(self):
+        """Track diversity in agent behaviors."""
+        if not self.model.agents:
+            self.behavioral_diversity = 0.0
+            return
+        
+        # Collect chemical states
+        chemical_states = []
+        for agent in self.model.agents:
+            if hasattr(agent, 'neurochemical_system'):
+                chemicals = agent.neurochemical_system.chemicals
+                state_vector = [
+                    chemicals.get("contentment", 0.5),
+                    chemicals.get("curiosity", 0.5),
+                    chemicals.get("empathy", 0.5),
+                    chemicals.get("courage", 0.5)
+                ]
+                chemical_states.append(state_vector)
+        
+        if chemical_states:
+            # Calculate variance as measure of diversity
+            state_array = np.array(chemical_states)
+            variance = np.mean(np.var(state_array, axis=0))
+            self.behavioral_diversity = min(1.0, variance * 4.0)  # Scale to 0-1
+        else:
+            self.behavioral_diversity = 0.0
+    
+    def _calculate_emergence_metrics(self):
+        """Calculate overall emergence metrics."""
+        if len(self.emergence_patterns) < 2:
+            self.emergence_score = 0.0
+            return
+        
+        # Calculate complexity based on recent patterns
+        recent_patterns = self.emergence_patterns[-10:]
+        
+        # Interaction complexity
+        interaction_values = [p["interactions"] for p in recent_patterns]
+        interaction_growth = 0.0
+        if len(interaction_values) > 1:
+            interaction_growth = (interaction_values[-1] - interaction_values[0]) / max(1, interaction_values[0])
+        
+        # Behavioral complexity
+        behavioral_complexity = self.behavioral_diversity
+        
+        # Network growth
+        agent_counts = [p["agent_count"] for p in recent_patterns]
+        network_stability = 1.0 if len(set(agent_counts)) == 1 else 0.5
+        
+        # Combine metrics
+        self.emergence_score = np.clip(
+            (behavioral_complexity * 0.4 + 
+             min(1.0, abs(interaction_growth)) * 0.4 + 
+             network_stability * 0.2), 
+            0.0, 1.0
+        )
+        
+        self.complexity_level = behavioral_complexity
+    
+    def get_emergence_score(self) -> float:
+        """Get current emergence score."""
+        return self.emergence_score
+    
+    def get_complexity_level(self) -> float:
+        """Get current complexity level."""
+        return self.complexity_level
+    
+    def get_emergence_report(self) -> Dict[str, Any]:
+        """Get comprehensive emergence report."""
+        return {
+            "emergence_score": self.emergence_score,
+            "complexity_level": self.complexity_level,
+            "behavioral_diversity": self.behavioral_diversity,
+            "network_connectivity": self.network_connectivity,
+            "patterns_tracked": len(self.emergence_patterns),
+            "tracking_duration": self.model.steps - self.initialized_at
+        }
