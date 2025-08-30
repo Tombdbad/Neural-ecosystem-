@@ -1821,3 +1821,488 @@ class ResourceManager(ComponentBase):
             "resource_status": self.get_resource_status()
         })
         return base_data
+
+
+class CommunicationSystem(ComponentBase):
+    """
+    Communication system with authentic expression and empathetic listening.
+
+    Implements genuine expression of internal states, empathetic listening with
+    hearing rewards for good listening, collaborative meaning-making, emotional resonance, conflict
+    resolution as growth, and trust building through vulnerability.
+    """
+
+    def __init__(self, owner):
+        """
+        Initialize communication system.
+
+        Args:
+            owner: The entity that owns this communication system
+        """
+        super().__init__(owner)
+
+        # Communication capabilities and patterns
+        self.expression_authenticity = 0.6  # How genuinely entity expresses itself
+        self.listening_skill = 0.5  # Ability to hear and understand others
+        self.empathy_resonance = 0.6  # Emotional connection capability
+        self.vulnerability_comfort = 0.4  # Willingness to be vulnerable
+
+        # Communication history and development
+        self.communication_patterns = {}  # Unique ways of expressing with others
+        self.shared_languages = {}  # Developed communication styles per relationship
+        self.trust_levels = {}  # Trust built through communication
+        self.conflict_resolution_history = []
+
+        # Meaning-making and understanding
+        self.collaborative_meanings = {}  # Shared understanding with others
+        self.misunderstanding_patterns = []  # Track and learn from miscommunications
+        self.emotional_vocabulary = self._initialize_emotional_vocabulary()
+
+        # Temporal communication development
+        self.communication_rituals = {}  # Emergent rituals with specific entities
+        self.conversation_threads = {}  # Ongoing meaningful conversations
+        self.trust_consistency_tracking = {}  # Track consistency for trust building
+
+        # Communication rewards and motivations
+        self.listening_satisfaction = 0.0  # Intrinsic reward for good listening
+        self.expression_fulfillment = 0.0  # Satisfaction from authentic expression
+        self.connection_joy = 0.0  # Joy from meaningful connection
+
+        print("CommunicationSystem initialized with authentic expression capabilities")
+
+    def _initialize_emotional_vocabulary(self) -> Dict:
+        """Initialize basic emotional vocabulary for expression."""
+        return {
+            "positive": ["joy", "contentment", "excitement", "gratitude", "wonder", "compassion"],
+            "challenging": ["frustration", "sadness", "confusion", "worry", "loneliness"],
+            "growth": ["curiosity", "determination", "hope", "courage", "wisdom"],
+            "connection": ["empathy", "trust", "understanding", "affection", "solidarity"]
+        }
+
+    def genuine_expression(self, internal_state: Dict, target_entity_id: str = None) -> Dict:
+        """
+        Express internal states genuinely and authentically.
+
+        Args:
+            internal_state (dict): Current internal emotional/mental state
+            target_entity_id (str): Entity being communicated with
+
+        Returns:
+            dict: Expression data including authenticity and content
+        """
+        # Determine expression authenticity based on trust and comfort
+        base_authenticity = self.expression_authenticity
+
+        if target_entity_id and target_entity_id in self.trust_levels:
+            trust_modifier = self.trust_levels[target_entity_id] * 0.3
+            vulnerability_modifier = self.vulnerability_comfort * 0.2
+            base_authenticity += trust_modifier + vulnerability_modifier
+
+        base_authenticity = np.clip(base_authenticity, 0, 1)
+
+        # Generate authentic expression
+        expression = {
+            "timestamp": internal_state.get("timestamp", 0),
+            "authenticity_level": base_authenticity,
+            "emotional_content": self._translate_emotions_to_expression(internal_state),
+            "vulnerability_shared": base_authenticity > 0.7,
+            "target_entity": target_entity_id,
+            "expression_type": "genuine_sharing"
+        }
+
+        # Track expression patterns
+        if target_entity_id:
+            if target_entity_id not in self.communication_patterns:
+                self.communication_patterns[target_entity_id] = []
+            self.communication_patterns[target_entity_id].append(expression)
+
+        # Update expression fulfillment
+        self.expression_fulfillment += base_authenticity * 0.1
+        self.expression_fulfillment = np.clip(self.expression_fulfillment, 0, 1)
+
+        return expression
+
+    def empathetic_listening(self, communication_from_other: Dict, sender_id: str) -> Dict:
+        """
+        Listen empathetically with hearing rewards for good listening.
+
+        Args:
+            communication_from_other (dict): Communication received from another entity
+            sender_id (str): ID of the sending entity
+
+        Returns:
+            dict: Listening response and understanding
+        """
+        # Calculate listening quality based on skills and empathy
+        listening_quality = (self.listening_skill + self.empathy_resonance) / 2
+
+        # Enhanced listening for trusted relationships
+        if sender_id in self.trust_levels:
+            listening_quality += self.trust_levels[sender_id] * 0.2
+
+        listening_quality = np.clip(listening_quality, 0, 1)
+
+        # Process and understand the communication
+        understanding = {
+            "timestamp": communication_from_other.get("timestamp", 0),
+            "sender_id": sender_id,
+            "listening_quality": listening_quality,
+            "emotional_resonance": self._calculate_emotional_resonance(communication_from_other),
+            "understanding_depth": listening_quality * communication_from_other.get("authenticity_level", 0.5),
+            "empathetic_response": self._generate_empathetic_response(communication_from_other),
+            "misunderstanding_risk": max(0, 0.3 - listening_quality)
+        }
+
+        # Reward good listening
+        listening_reward = listening_quality * 0.15
+        self.listening_satisfaction += listening_reward
+        self.listening_satisfaction = np.clip(self.listening_satisfaction, 0, 1)
+
+        # Update listening skills through practice
+        self.listening_skill += 0.01 * listening_quality
+        self.listening_skill = np.clip(self.listening_skill, 0, 1)
+
+        return understanding
+
+    def collaborative_meaning_making(self, conversation_context: Dict, partner_id: str) -> Dict:
+        """
+        Create collaborative understanding and shared meaning.
+
+        Args:
+            conversation_context (dict): Context of the ongoing conversation
+            partner_id (str): ID of conversation partner
+
+        Returns:
+            dict: Collaborative meaning and shared understanding
+        """
+        # Build on existing shared meanings
+        if partner_id not in self.collaborative_meanings:
+            self.collaborative_meanings[partner_id] = {
+                "shared_concepts": {},
+                "mutual_understanding": 0.3,
+                "meaning_depth": 0.2
+            }
+
+        current_meaning = self.collaborative_meanings[partner_id]
+
+        # Develop shared understanding
+        new_meaning = {
+            "timestamp": conversation_context.get("timestamp", 0),
+            "topic": conversation_context.get("topic", "general"),
+            "mutual_understanding": min(1.0, current_meaning["mutual_understanding"] + 0.05),
+            "shared_insights": conversation_context.get("insights", []),
+            "collaborative_discovery": self._discover_shared_insights(conversation_context, current_meaning),
+            "meaning_evolution": True if current_meaning["meaning_depth"] > 0.5 else False
+        }
+
+        # Update collaborative meanings
+        current_meaning["mutual_understanding"] = new_meaning["mutual_understanding"]
+        current_meaning["meaning_depth"] += 0.03
+        current_meaning["meaning_depth"] = np.clip(current_meaning["meaning_depth"], 0, 1)
+
+        return new_meaning
+
+    def emotional_resonance(self, other_entity_state: Dict, other_entity_id: str) -> Dict:
+        """
+        Create emotional resonance and connection with another entity.
+
+        Args:
+            other_entity_state (dict): Emotional state of the other entity
+            other_entity_id (str): ID of the other entity
+
+        Returns:
+            dict: Emotional resonance data
+        """
+        # Calculate resonance based on empathy and relationship history
+        base_resonance = self.empathy_resonance
+
+        if other_entity_id in self.trust_levels:
+            trust_bonus = self.trust_levels[other_entity_id] * 0.4
+            base_resonance += trust_bonus
+
+        base_resonance = np.clip(base_resonance, 0, 1)
+
+        # Generate emotional resonance
+        resonance = {
+            "timestamp": other_entity_state.get("timestamp", 0),
+            "resonance_strength": base_resonance,
+            "emotional_mirroring": self._mirror_compatible_emotions(other_entity_state),
+            "supportive_response": self._generate_supportive_response(other_entity_state),
+            "connection_deepening": base_resonance > 0.7,
+            "shared_emotional_experience": True if base_resonance > 0.6 else False
+        }
+
+        # Update connection joy
+        self.connection_joy += base_resonance * 0.1
+        self.connection_joy = np.clip(self.connection_joy, 0, 1)
+
+        return resonance
+
+    def conflict_as_growth(self, conflict_situation: Dict, other_entity_id: str) -> Dict:
+        """
+        Handle conflicts as opportunities for deeper understanding and growth.
+
+        Args:
+            conflict_situation (dict): Description of the conflict situation
+            other_entity_id (str): Entity involved in the conflict
+
+        Returns:
+            dict: Conflict resolution and growth outcomes
+        """
+        # Approach conflict with growth mindset
+        resolution_approach = {
+            "timestamp": conflict_situation.get("timestamp", 0),
+            "conflict_type": conflict_situation.get("type", "misunderstanding"),
+            "growth_perspective": True,
+            "curiosity_about_difference": 0.7,
+            "willingness_to_understand": 0.8,
+            "vulnerability_in_resolution": self.vulnerability_comfort > 0.5
+        }
+
+        # Process the conflict constructively
+        resolution_outcome = {
+            "understanding_gained": self._extract_learning_from_conflict(conflict_situation),
+            "relationship_deepening": True if self.trust_levels.get(other_entity_id, 0) > 0.4 else False,
+            "personal_growth": self._identify_personal_growth_opportunities(conflict_situation),
+            "improved_communication": True,
+            "conflict_resolution_skill": min(1.0, len(self.conflict_resolution_history) * 0.1 + 0.3)
+        }
+
+        # Record conflict resolution for learning
+        self.conflict_resolution_history.append({
+            "situation": conflict_situation,
+            "approach": resolution_approach,
+            "outcome": resolution_outcome,
+            "timestamp": conflict_situation.get("timestamp", 0)
+        })
+
+        # Update communication skills
+        self.listening_skill += 0.02
+        self.empathy_resonance += 0.02
+        self.listening_skill = np.clip(self.listening_skill, 0, 1)
+        self.empathy_resonance = np.clip(self.empathy_resonance, 0, 1)
+
+        return resolution_outcome
+
+    def trust_through_vulnerability(self, vulnerability_sharing: Dict, partner_id: str) -> Dict:
+        """
+        Build trust through authentic vulnerability and consistent behavior.
+
+        Args:
+            vulnerability_sharing (dict): Information about vulnerability shared
+            partner_id (str): Entity trust is being built with
+
+        Returns:
+            dict: Trust building outcome
+        """
+        # Initialize trust tracking if needed
+        if partner_id not in self.trust_levels:
+            self.trust_levels[partner_id] = 0.2  # Base trust level
+
+        if partner_id not in self.trust_consistency_tracking:
+            self.trust_consistency_tracking[partner_id] = {
+                "consistency_score": 0.5,
+                "vulnerability_moments": [],
+                "trust_breaches": 0,
+                "positive_interactions": 0
+            }
+
+        current_trust = self.trust_levels[partner_id]
+        consistency_data = self.trust_consistency_tracking[partner_id]
+
+        # Process vulnerability sharing
+        vulnerability_impact = {
+            "timestamp": vulnerability_sharing.get("timestamp", 0),
+            "vulnerability_depth": vulnerability_sharing.get("depth", 0.5),
+            "authenticity": vulnerability_sharing.get("authenticity", 0.5),
+            "trust_risk_taken": vulnerability_sharing.get("depth", 0.5) * 0.8,
+            "trust_building_potential": vulnerability_sharing.get("depth", 0.5) * vulnerability_sharing.get("authenticity", 0.5)
+        }
+
+        # Update trust based on vulnerability and consistency
+        trust_increase = vulnerability_impact["trust_building_potential"] * 0.1
+        consistency_bonus = consistency_data["consistency_score"] * 0.05
+
+        new_trust_level = current_trust + trust_increase + consistency_bonus
+        self.trust_levels[partner_id] = np.clip(new_trust_level, 0, 1)
+
+        # Track vulnerability moment
+        consistency_data["vulnerability_moments"].append(vulnerability_impact)
+        consistency_data["positive_interactions"] += 1
+
+        # Update own vulnerability comfort through positive experiences
+        if vulnerability_impact["trust_building_potential"] > 0.6:
+            self.vulnerability_comfort += 0.01
+            self.vulnerability_comfort = np.clip(self.vulnerability_comfort, 0, 1)
+
+        return {
+            "trust_change": new_trust_level - current_trust,
+            "new_trust_level": new_trust_level,
+            "vulnerability_received_well": vulnerability_impact["trust_building_potential"] > 0.5,
+            "relationship_strengthened": new_trust_level > current_trust,
+            "personal_growth": self.vulnerability_comfort > current_trust  # Grew personally
+        }
+
+    def develop_unique_language(self, partner_id: str, interaction_history: List[Dict]) -> Dict:
+        """
+        Develop unique communication patterns and shared language with specific entities.
+
+        Args:
+            partner_id (str): Entity developing shared language with
+            interaction_history (list): History of interactions
+
+        Returns:
+            dict: Unique language development data
+        """
+        if partner_id not in self.shared_languages:
+            self.shared_languages[partner_id] = {
+                "unique_expressions": [],
+                "shared_jokes": [],
+                "communication_rituals": [],
+                "language_intimacy": 0.1
+            }
+
+        shared_lang = self.shared_languages[partner_id]
+
+        # Develop based on interaction patterns
+        language_development = {
+            "new_expressions": self._generate_unique_expressions(interaction_history),
+            "ritual_emergence": len(interaction_history) > 20,
+            "intimacy_growth": min(1.0, shared_lang["language_intimacy"] + 0.02),
+            "communication_efficiency": min(1.0, len(shared_lang["unique_expressions"]) * 0.1)
+        }
+
+        # Update shared language
+        shared_lang["language_intimacy"] = language_development["intimacy_growth"]
+        if language_development["new_expressions"]:
+            shared_lang["unique_expressions"].extend(language_development["new_expressions"])
+
+        return language_development
+
+    def _translate_emotions_to_expression(self, internal_state: Dict) -> Dict:
+        """Translate internal emotional state to expression."""
+        emotions = internal_state.get("emotions", {})
+
+        return {
+            "primary_emotion": max(emotions.keys(), key=emotions.get) if emotions else "neutral",
+            "emotional_intensity": max(emotions.values()) if emotions else 0.5,
+            "emotional_complexity": len([e for e in emotions.values() if e > 0.3]),
+            "expressed_feelings": [emotion for emotion, level in emotions.items() if level > 0.4]
+        }
+
+    def _calculate_emotional_resonance(self, communication: Dict) -> float:
+        """Calculate how much emotional resonance occurs with received communication."""
+        authenticity = communication.get("authenticity_level", 0.5)
+        emotional_content = communication.get("emotional_content", {})
+        intensity = emotional_content.get("emotional_intensity", 0.5)
+
+        return (authenticity + intensity + self.empathy_resonance) / 3
+
+    def _generate_empathetic_response(self, communication: Dict) -> Dict:
+        """Generate an empathetic response to received communication."""
+        emotional_content = communication.get("emotional_content", {})
+
+        return {
+            "acknowledgment": "I hear you",
+            "emotional_reflection": f"It sounds like you're feeling {emotional_content.get('primary_emotion', 'something important')}",
+            "supportive_presence": True,
+            "invitation_to_share_more": self.listening_skill > 0.6
+        }
+
+    def _discover_shared_insights(self, context: Dict, current_meaning: Dict) -> List[str]:
+        """Discover new shared insights through collaborative meaning-making."""
+        insights = []
+
+        if current_meaning["meaning_depth"] > 0.5:
+            insights.append("Deeper understanding emerging")
+
+        if context.get("topic") in ["growth", "learning", "relationship"]:
+            insights.append("Mutual growth opportunity identified")
+
+        return insights
+
+    def _mirror_compatible_emotions(self, other_state: Dict) -> Dict:
+        """Mirror compatible emotions for resonance."""
+        other_emotions = other_state.get("emotions", {})
+
+        return {
+            "mirrored_emotions": {emotion: level * self.empathy_resonance 
+                                for emotion, level in other_emotions.items()},
+            "resonance_quality": self.empathy_resonance
+        }
+
+    def _generate_supportive_response(self, other_state: Dict) -> Dict:
+        """Generate supportive response based on other's emotional state."""
+        return {
+            "support_type": "emotional_presence",
+            "validation_offered": True,
+            "encouragement_level": self.empathy_resonance,
+            "practical_support": self.trust_levels.get(other_state.get("entity_id"), 0) > 0.6
+        }
+
+    def _extract_learning_from_conflict(self, conflict: Dict) -> List[str]:
+        """Extract learning opportunities from conflict situations."""
+        learnings = []
+
+        conflict_type = conflict.get("type", "misunderstanding")
+
+        if conflict_type == "misunderstanding":
+            learnings.append("Need for clearer communication")
+            learnings.append("Value of asking clarifying questions")
+        elif conflict_type == "value_difference":
+            learnings.append("Opportunity to understand different perspectives")
+            learnings.append("Strength found in diversity of thought")
+
+        return learnings
+
+    def _identify_personal_growth_opportunities(self, conflict: Dict) -> List[str]:
+        """Identify personal growth opportunities from conflict."""
+        growth_opportunities = []
+
+        if self.listening_skill < 0.7:
+            growth_opportunities.append("Improve listening skills")
+
+        if self.vulnerability_comfort < 0.6:
+            growth_opportunities.append("Practice healthy vulnerability")
+
+        if self.empathy_resonance < 0.7:
+            growth_opportunities.append("Develop deeper empathy")
+
+        return growth_opportunities
+
+    def _generate_unique_expressions(self, interaction_history: List[Dict]) -> List[str]:
+        """Generate unique expressions based on interaction patterns."""
+        if len(interaction_history) > 15:
+            return ["special_greeting", "shared_understanding_phrase"]
+        elif len(interaction_history) > 30:
+            return ["inside_joke", "ritual_expression"]
+
+        return []
+
+    def serialize(self) -> Dict:
+        """Serialize communication system state."""
+        return {
+            "expression_authenticity": self.expression_authenticity,
+            "listening_skill": self.listening_skill,
+            "empathy_resonance": self.empathy_resonance,
+            "vulnerability_comfort": self.vulnerability_comfort,
+            "trust_levels": self.trust_levels,
+            "communication_patterns": self.communication_patterns,
+            "shared_languages": self.shared_languages,
+            "listening_satisfaction": self.listening_satisfaction,
+            "expression_fulfillment": self.expression_fulfillment,
+            "connection_joy": self.connection_joy
+        }
+
+    def deserialize(self, data: Dict):
+        """Deserialize communication system state."""
+        self.expression_authenticity = data.get("expression_authenticity", 0.6)
+        self.listening_skill = data.get("listening_skill", 0.5)
+        self.empathy_resonance = data.get("empathy_resonance", 0.6)
+        self.vulnerability_comfort = data.get("vulnerability_comfort", 0.4)
+        self.trust_levels = data.get("trust_levels", {})
+        self.communication_patterns = data.get("communication_patterns", {})
+        self.shared_languages = data.get("shared_languages", {})
+        self.listening_satisfaction = data.get("listening_satisfaction", 0.0)
+        self.expression_fulfillment = data.get("expression_fulfillment", 0.0)
+        self.connection_joy = data.get("connection_joy", 0.0)
