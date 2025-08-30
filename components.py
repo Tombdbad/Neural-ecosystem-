@@ -199,81 +199,587 @@ class NeuralComponent(ComponentBase):
 
 class NeurochemicalSystem(ComponentBase):
     """
-    Neurochemical system with intrinsic reward mechanisms.
+    Advanced neurochemical system with natural balance and circadian wisdom.
     
-    Manages the chemical substrate that drives motivation, emotion,
-    and natural balance-seeking behavior.
+    Manages the seven base chemicals plus compassion amplifier and wisdom integrator
+    for natural balance-seeking, chemical resonance, and circadian wisdom cycles.
     """
     
     def __init__(self, owner=None):
         """
-        Initialize neurochemical system.
+        Initialize advanced neurochemical system.
         
         Args:
             owner: The entity that owns this component
         """
         super().__init__(owner)
         
-        # Base neurochemicals (placeholder for future implementation)
+        # Seven base neurochemicals with natural starting levels
         self.chemicals = {
-            "contentment": 0.5,
-            "curiosity": 0.7,
-            "empathy": 0.6,
-            "courage": 0.5,
-            "stress": 0.2,
-            "loneliness": 0.3,
-            "confusion": 0.1
+            "contentment": 0.5 + np.random.normal(0, 0.1),
+            "curiosity": 0.7 + np.random.normal(0, 0.1),
+            "empathy": 0.6 + np.random.normal(0, 0.1),
+            "courage": 0.5 + np.random.normal(0, 0.1),
+            "stress": 0.2 + np.random.normal(0, 0.05),
+            "loneliness": 0.3 + np.random.normal(0, 0.1),
+            "confusion": 0.1 + np.random.normal(0, 0.05)
         }
         
-        # Special amplifiers (to be implemented in future prompts)
+        # Clip to valid ranges
+        for chemical in self.chemicals:
+            self.chemicals[chemical] = np.clip(self.chemicals[chemical], 0, 1)
+        
+        # Special integrators for natural balance
         self.compassion_amplifier = 0.5
         self.wisdom_integrator = 0.3
         
-        print("NeurochemicalSystem initialized with base chemicals")
+        # Neurochemical memory and patterns
+        self.chemical_history = []
+        self.chemical_patterns = {}  # Weekly/seasonal patterns
+        self.neurochemical_memory = {}  # Influences from past experiences
+        
+        # Natural rhythm and recovery systems
+        self.natural_rhythm_cycle = 0  # Current position in circadian cycle
+        self.rest_quality_history = []
+        self.energy_wisdom_level = 0.0
+        self.collaborative_rest_bonds = {}
+        
+        # Balance-seeking parameters
+        self.balance_targets = {
+            "contentment": 0.6,
+            "curiosity": 0.7,
+            "empathy": 0.65,
+            "courage": 0.55,
+            "stress": 0.15,
+            "loneliness": 0.2,
+            "confusion": 0.1
+        }
+        
+        # Seasonal and temporal tracking
+        self.seasonal_modifiers = self._initialize_seasonal_patterns()
+        self.weekly_pattern_memory = []
+        
+        print("Advanced NeurochemicalSystem initialized with natural balance seeking")
     
     def intrinsic_reward_amplification(self, action_type: str, outcome: Dict):
         """
-        Amplify intrinsic rewards for cooperative and growth-oriented actions.
+        Enhanced intrinsic reward amplification favoring cooperation satisfaction.
         
         Args:
             action_type (str): Type of action taken
             outcome (dict): Results of the action
         """
-        # Placeholder for cooperation reward system
-        if action_type == "cooperation":
-            self.chemicals["contentment"] += 0.1
-            self.chemicals["empathy"] += 0.05
-        elif action_type == "learning":
-            self.chemicals["curiosity"] += 0.1
-            self.chemicals["contentment"] += 0.05
+        cooperation_satisfaction = outcome.get("cooperation_quality", 0.5)
+        success_level = outcome.get("success", 0.5)
         
-        # Clip values to valid range
-        for chemical in self.chemicals:
-            self.chemicals[chemical] = np.clip(self.chemicals[chemical], 0, 1)
+        # Amplify rewards for cooperation with compassion amplifier
+        if action_type == "cooperation" or action_type == "social":
+            cooperation_bonus = cooperation_satisfaction * self.compassion_amplifier
+            self.chemicals["contentment"] += cooperation_bonus * 0.15
+            self.chemicals["empathy"] += cooperation_bonus * 0.1
+            self.chemicals["loneliness"] -= cooperation_bonus * 0.1
+            
+            # Strengthen compassion amplifier through successful cooperation
+            if cooperation_satisfaction > 0.7:
+                self.compassion_amplifier = min(1.0, self.compassion_amplifier + 0.02)
+        
+        # Learning and growth amplification
+        elif action_type == "learning" or action_type == "exploration":
+            learning_bonus = success_level * self.wisdom_integrator
+            self.chemicals["curiosity"] += learning_bonus * 0.12
+            self.chemicals["contentment"] += learning_bonus * 0.08
+            self.chemicals["confusion"] -= learning_bonus * 0.1
+            
+            # Strengthen wisdom integrator through successful learning
+            if success_level > 0.6:
+                self.wisdom_integrator = min(1.0, self.wisdom_integrator + 0.015)
+        
+        # Courage amplification through challenge-facing
+        elif action_type == "challenge" or action_type == "growth":
+            self.chemicals["courage"] += success_level * 0.1
+            self.chemicals["stress"] += (1 - success_level) * 0.05  # Stress from failure
+        
+        # Rest and recovery amplification
+        elif action_type == "rest" or action_type == "recovery":
+            rest_quality = outcome.get("rest_quality", 0.5)
+            self.chemicals["contentment"] += rest_quality * 0.1
+            self.chemicals["stress"] -= rest_quality * 0.15
+            self.chemicals["confusion"] -= rest_quality * 0.05
+        
+        # Natural balance enforcement
+        self._enforce_natural_bounds()
+        
+        # Store neurochemical memory of this reward pattern
+        self._store_reward_memory(action_type, outcome, cooperation_satisfaction)
     
     def step(self):
-        """Update neurochemical system for one simulation step."""
+        """Update neurochemical system with natural balance and circadian cycles."""
         super().step()
         
-        # Basic chemical regulation (homeostasis)
-        for chemical in self.chemicals:
-            # Gradual return to baseline
-            if chemical in ["contentment", "curiosity", "empathy", "courage"]:
-                baseline = 0.5
-            else:  # stress, loneliness, confusion
-                baseline = 0.2
+        # Update circadian rhythm
+        self.natural_rhythm_cycle = (self.natural_rhythm_cycle + 1) % 100  # 100-step circadian cycle
+        
+        # Natural balance seeking with organic healthy pattern discovery
+        self.natural_balance_seeking()
+        
+        # Natural recovery rhythms
+        self.natural_recovery_rhythms()
+        
+        # Experience-based learning integration
+        self.experience_based_learning()
+        
+        # Update seasonal patterns and weekly memory
+        self._update_temporal_patterns()
+        
+        # Store current state in chemical history
+        self._record_chemical_state()
+    
+    def natural_balance_seeking(self):
+        """
+        Organic healthy pattern discovery for natural chemical balance.
+        
+        This method allows the system to naturally discover and maintain
+        healthy chemical patterns that promote wellbeing and growth.
+        """
+        # Calculate current balance score
+        balance_score = self._calculate_balance_score()
+        
+        # Natural drift toward balance targets
+        for chemical, current_level in self.chemicals.items():
+            target = self.balance_targets[chemical]
             
-            current = self.chemicals[chemical]
-            self.chemicals[chemical] += (baseline - current) * 0.01
+            # Apply seasonal modifiers
+            seasonal_target = target * self.seasonal_modifiers.get(chemical, 1.0)
+            
+            # Gentle drift toward healthy balance
+            balance_drift = (seasonal_target - current_level) * 0.02
+            
+            # Strengthen drift if far from balance
+            distance_from_balance = abs(seasonal_target - current_level)
+            if distance_from_balance > 0.4:
+                balance_drift *= 1.5
+            
+            # Apply compassion amplifier to positive emotions
+            if chemical in ["contentment", "empathy", "courage"]:
+                balance_drift *= (1.0 + self.compassion_amplifier * 0.3)
+            
+            # Apply wisdom integrator to learning-related chemicals
+            if chemical in ["curiosity", "contentment"]:
+                balance_drift *= (1.0 + self.wisdom_integrator * 0.2)
+            
+            self.chemicals[chemical] += balance_drift
+        
+        # Cross-chemical balance interactions
+        self._apply_chemical_interactions()
+        
+        # Enforce natural bounds
+        self._enforce_natural_bounds()
+    
+    def experience_based_learning(self):
+        """
+        Balance achievement through relationships and growth experiences.
+        
+        This method integrates past experiences to naturally guide the system
+        toward chemical patterns that have proven beneficial.
+        """
+        # Learn from recent chemical patterns
+        if len(self.chemical_history) >= 5:
+            recent_patterns = self.chemical_history[-5:]
+            
+            # Identify patterns that led to high balance scores
+            successful_patterns = [
+                pattern for pattern in recent_patterns
+                if pattern.get('balance_score', 0) > 0.7
+            ]
+            
+            if successful_patterns:
+                # Extract average successful chemical levels
+                avg_successful_levels = {}
+                for chemical in self.chemicals.keys():
+                    levels = [p['chemicals'][chemical] for p in successful_patterns]
+                    avg_successful_levels[chemical] = np.mean(levels)
+                
+                # Gentle nudge toward successful patterns
+                for chemical, successful_level in avg_successful_levels.items():
+                    current_level = self.chemicals[chemical]
+                    learning_adjustment = (successful_level - current_level) * 0.01
+                    self.chemicals[chemical] += learning_adjustment
+        
+        # Learn from neurochemical memory
+        self._apply_neurochemical_memory_influence()
+    
+    def chemical_resonance_between_entities(self, other_entity):
+        """
+        Chemical resonance for empathy and emotional connection.
+        
+        Args:
+            other_entity: Another entity to resonate with
+        """
+        if not hasattr(other_entity, 'neurochemical_system'):
+            return 0.0
+        
+        other_chemicals = other_entity.neurochemical_system.chemicals
+        
+        # Calculate empathy resonance
+        empathy_resonance = 0.0
+        for chemical in self.chemicals.keys():
+            if chemical in other_chemicals:
+                # Stronger resonance when both entities have similar positive emotions
+                if chemical in ["contentment", "empathy", "curiosity"]:
+                    similarity = 1.0 - abs(self.chemicals[chemical] - other_chemicals[chemical])
+                    empathy_resonance += similarity * self.compassion_amplifier
+                
+                # Stress and negative emotion sharing (but dampened)
+                elif chemical in ["stress", "loneliness", "confusion"]:
+                    if other_chemicals[chemical] > 0.5:  # Other entity is struggling
+                        # Slight increase in empathy, slight stress from caring
+                        self.chemicals["empathy"] += 0.02
+                        self.chemicals["stress"] += 0.01
+        
+        # Mutual empathy enhancement
+        if empathy_resonance > 0.5:
+            self.chemicals["empathy"] += empathy_resonance * 0.05
+            self.chemicals["contentment"] += empathy_resonance * 0.03
+            self.chemicals["loneliness"] -= empathy_resonance * 0.04
+            
+            # Store collaborative rest potential
+            other_id = getattr(other_entity, 'unique_id', 'unknown')
+            if other_id not in self.collaborative_rest_bonds:
+                self.collaborative_rest_bonds[other_id] = 0.0
+            self.collaborative_rest_bonds[other_id] += empathy_resonance * 0.02
+            self.collaborative_rest_bonds[other_id] = min(1.0, self.collaborative_rest_bonds[other_id])
+        
+        self._enforce_natural_bounds()
+        return empathy_resonance
+    
+    def natural_recovery_rhythms(self):
+        """
+        Natural recovery cycles for chemical rebalancing.
+        
+        Implements circadian-like rhythms that promote natural recovery
+        and chemical balance restoration.
+        """
+        # Circadian modulation based on natural rhythm cycle
+        circadian_phase = self.natural_rhythm_cycle / 100.0  # 0 to 1
+        
+        # Different phases of the natural rhythm
+        if circadian_phase < 0.25:  # Morning - high energy phase
+            self.chemicals["curiosity"] += 0.01
+            self.chemicals["courage"] += 0.005
+            self.chemicals["stress"] -= 0.005
+        
+        elif circadian_phase < 0.5:  # Midday - social engagement phase
+            self.chemicals["empathy"] += 0.01
+            self.chemicals["contentment"] += 0.005
+            self.chemicals["loneliness"] -= 0.01
+        
+        elif circadian_phase < 0.75:  # Evening - reflection phase
+            self.chemicals["contentment"] += 0.008
+            self.chemicals["confusion"] -= 0.01
+            # Wisdom integration during reflection
+            wisdom_gain = self.wisdom_integrator * 0.005
+            self.chemicals["contentment"] += wisdom_gain
+        
+        else:  # Night - restorative phase
+            self._apply_restorative_integration_cycles()
+    
+    def natural_rhythm_following(self):
+        """
+        Experience-based rest optimization following natural rhythms.
+        
+        Returns the current rest need based on natural circadian patterns
+        and accumulated fatigue.
+        """
+        circadian_phase = self.natural_rhythm_cycle / 100.0
+        
+        # Natural rest need calculation
+        if circadian_phase > 0.75 or circadian_phase < 0.1:  # Natural rest period
+            base_rest_need = 0.8
+        elif circadian_phase < 0.3:  # Morning energy
+            base_rest_need = 0.2
+        else:  # Active period
+            base_rest_need = 0.4
+        
+        # Adjust based on current chemical state
+        stress_factor = self.chemicals["stress"] * 0.5
+        confusion_factor = self.chemicals["confusion"] * 0.3
+        energy_deficit = max(0, 0.7 - self.chemicals["contentment"]) * 0.4
+        
+        total_rest_need = base_rest_need + stress_factor + confusion_factor + energy_deficit
+        return min(1.0, total_rest_need)
+    
+    def energy_wisdom_accumulation(self, rest_quality: float):
+        """
+        Accumulate wisdom through quality rest for better decision making.
+        
+        Args:
+            rest_quality (float): Quality of the rest period (0-1)
+        """
+        # Accumulate energy wisdom based on rest quality
+        wisdom_gain = rest_quality * 0.02
+        self.energy_wisdom_level = min(1.0, self.energy_wisdom_level + wisdom_gain)
+        
+        # Store rest quality in history
+        self.rest_quality_history.append({
+            "timestamp": self.last_updated,
+            "quality": rest_quality,
+            "circadian_phase": self.natural_rhythm_cycle / 100.0
+        })
+        
+        # Limit history size
+        if len(self.rest_quality_history) > 50:
+            self.rest_quality_history.pop(0)
+        
+        # Apply wisdom to chemical balance
+        self.wisdom_integrator = min(1.0, self.wisdom_integrator + wisdom_gain * 0.5)
+        
+        return self.energy_wisdom_level
+    
+    def collaborative_rest_patterns(self):
+        """
+        Synchronized support and community rest patterns.
+        
+        Returns information about collaborative rest opportunities
+        and community care emergence.
+        """
+        # Calculate community rest synchronization potential
+        total_bond_strength = sum(self.collaborative_rest_bonds.values())
+        
+        if total_bond_strength > 0.5:  # Strong community bonds exist
+            # Community care emergence
+            community_care_factor = min(1.0, total_bond_strength / 2.0)
+            
+            # Enhanced rest quality through community support
+            self.chemicals["contentment"] += community_care_factor * 0.03
+            self.chemicals["loneliness"] -= community_care_factor * 0.05
+            self.chemicals["stress"] -= community_care_factor * 0.02
+            
+            # Return collaborative rest information
+            return {
+                "community_care_level": community_care_factor,
+                "synchronized_rest_potential": total_bond_strength,
+                "bonded_entities": len(self.collaborative_rest_bonds),
+                "recommended_rest_time": self.natural_rhythm_following()
+            }
+        
+        return {
+            "community_care_level": 0.0,
+            "synchronized_rest_potential": 0.0,
+            "bonded_entities": 0,
+            "recommended_rest_time": self.natural_rhythm_following()
+        }
+    
+    def rest_quality_learning(self) -> float:
+        """
+        Discovery of optimal restoration patterns.
+        
+        Returns the learned optimal rest quality based on historical patterns.
+        """
+        if len(self.rest_quality_history) < 3:
+            return 0.5  # Default baseline
+        
+        # Analyze historical rest patterns
+        recent_rest = self.rest_quality_history[-10:]  # Last 10 rest periods
+        
+        # Find patterns that led to high subsequent balance
+        successful_rest_patterns = []
+        for i, rest_record in enumerate(recent_rest[:-1]):
+            # Check if this rest led to good subsequent chemical balance
+            if i + 1 < len(recent_rest):
+                next_timestamp = recent_rest[i + 1]["timestamp"]
+                # Find chemical state after this rest
+                post_rest_balance = self._get_historical_balance_at_time(next_timestamp)
+                
+                if post_rest_balance > 0.7:
+                    successful_rest_patterns.append(rest_record)
+        
+        if successful_rest_patterns:
+            # Return average quality of successful rest patterns
+            avg_successful_quality = float(np.mean([r["quality"] for r in successful_rest_patterns]))
+            return min(1.0, avg_successful_quality + 0.1)  # Slight improvement tendency
+        
+        # Return current rest need if no clear patterns
+        return self.natural_rhythm_following()
+    
+    # Helper methods for internal functionality
+    def _apply_restorative_integration_cycles(self):
+        """Process experiences into wisdom during rest phases."""
+        # Enhanced restoration during natural rest periods
+        restoration_power = 0.02
+        
+        # Apply energy wisdom to restoration
+        restoration_power *= (1.0 + self.energy_wisdom_level * 0.5)
+        
+        # Restore positive chemicals
+        self.chemicals["contentment"] += restoration_power
+        self.chemicals["empathy"] += restoration_power * 0.8
+        self.chemicals["courage"] += restoration_power * 0.6
+        
+        # Reduce negative chemicals
+        self.chemicals["stress"] -= restoration_power * 1.2
+        self.chemicals["confusion"] -= restoration_power * 1.0
+        self.chemicals["loneliness"] -= restoration_power * 0.8
+        
+        # Wisdom integration during rest
+        if self.wisdom_integrator > 0.5:
+            wisdom_bonus = self.wisdom_integrator * 0.01
+            self.chemicals["contentment"] += wisdom_bonus
+            self.chemicals["curiosity"] += wisdom_bonus
+    
+    def _calculate_balance_score(self) -> float:
+        """Calculate current chemical balance score."""
+        balance_score = 0.0
+        
+        for chemical, current_level in self.chemicals.items():
+            target = self.balance_targets[chemical]
+            distance = abs(current_level - target)
+            chemical_balance = max(0, 1.0 - distance * 2)  # Convert distance to score
+            balance_score += chemical_balance
+        
+        return balance_score / len(self.chemicals)
+    
+    def _apply_chemical_interactions(self):
+        """Apply natural chemical interactions and dependencies."""
+        # Empathy and loneliness inverse relationship
+        if self.chemicals["empathy"] > 0.6:
+            self.chemicals["loneliness"] -= 0.01
+        
+        # Contentment reduces stress
+        if self.chemicals["contentment"] > 0.7:
+            self.chemicals["stress"] -= 0.02
+        
+        # Curiosity reduces confusion
+        if self.chemicals["curiosity"] > 0.6:
+            self.chemicals["confusion"] -= 0.015
+        
+        # Courage enables growth despite stress
+        if self.chemicals["courage"] > 0.6 and self.chemicals["stress"] > 0.3:
+            self.chemicals["contentment"] += 0.01  # Growth satisfaction
+    
+    def _enforce_natural_bounds(self):
+        """Ensure all chemical levels stay within natural bounds."""
+        for chemical in self.chemicals:
             self.chemicals[chemical] = np.clip(self.chemicals[chemical], 0, 1)
     
+    def _store_reward_memory(self, action_type: str, outcome: Dict, cooperation_satisfaction: float):
+        """Store neurochemical memory of reward patterns."""
+        memory_key = f"{action_type}_{cooperation_satisfaction:.1f}"
+        
+        if memory_key not in self.neurochemical_memory:
+            self.neurochemical_memory[memory_key] = {
+                "reinforcement_strength": 0.0,
+                "chemical_signature": self.chemicals.copy(),
+                "frequency": 0
+            }
+        
+        # Strengthen memory based on outcome quality
+        outcome_quality = outcome.get("success", 0.5)
+        self.neurochemical_memory[memory_key]["reinforcement_strength"] += outcome_quality * 0.1
+        self.neurochemical_memory[memory_key]["frequency"] += 1
+    
+    def _apply_neurochemical_memory_influence(self):
+        """Apply influence from stored neurochemical memories."""
+        # Find strongest memories and apply their influence
+        sorted_memories = sorted(
+            self.neurochemical_memory.items(),
+            key=lambda x: x[1]["reinforcement_strength"],
+            reverse=True
+        )[:3]  # Top 3 strongest memories
+        
+        for memory_key, memory_data in sorted_memories:
+            if memory_data["reinforcement_strength"] > 0.3:
+                influence_strength = memory_data["reinforcement_strength"] * 0.005
+                signature = memory_data["chemical_signature"]
+                
+                # Gentle influence toward successful chemical patterns
+                for chemical, target_level in signature.items():
+                    if chemical in self.chemicals:
+                        influence = (target_level - self.chemicals[chemical]) * influence_strength
+                        self.chemicals[chemical] += influence
+    
+    def _initialize_seasonal_patterns(self) -> Dict[str, float]:
+        """Initialize seasonal modifiers for chemical patterns."""
+        # Simulate seasonal preferences (will cycle over longer timescales)
+        return {
+            "contentment": 1.0,
+            "curiosity": 1.1,
+            "empathy": 1.05,
+            "courage": 0.95,
+            "stress": 0.9,
+            "loneliness": 0.85,
+            "confusion": 0.8
+        }
+    
+    def _update_temporal_patterns(self):
+        """Update seasonal cycles and weekly memory patterns."""
+        # Simple seasonal cycling (every 500 steps = 1 season)
+        if self.last_updated % 500 == 0:
+            # Rotate seasonal modifiers slightly
+            for chemical in self.seasonal_modifiers:
+                variation = np.random.normal(0, 0.05)
+                self.seasonal_modifiers[chemical] = np.clip(
+                    self.seasonal_modifiers[chemical] + variation, 0.7, 1.3
+                )
+        
+        # Weekly pattern tracking (every 100 steps = 1 week)
+        if self.last_updated % 100 == 0:
+            weekly_summary = {
+                "week": self.last_updated // 100,
+                "avg_balance": self._calculate_balance_score(),
+                "dominant_chemicals": self._get_dominant_chemicals(),
+                "wisdom_level": self.energy_wisdom_level
+            }
+            self.weekly_pattern_memory.append(weekly_summary)
+            
+            # Limit weekly memory
+            if len(self.weekly_pattern_memory) > 20:
+                self.weekly_pattern_memory.pop(0)
+    
+    def _record_chemical_state(self):
+        """Record current chemical state in history."""
+        state_record = {
+            "timestamp": self.last_updated,
+            "chemicals": self.chemicals.copy(),
+            "balance_score": self._calculate_balance_score(),
+            "circadian_phase": self.natural_rhythm_cycle / 100.0,
+            "compassion_amplifier": self.compassion_amplifier,
+            "wisdom_integrator": self.wisdom_integrator
+        }
+        
+        self.chemical_history.append(state_record)
+        
+        # Limit history size
+        if len(self.chemical_history) > 200:
+            self.chemical_history.pop(0)
+    
+    def _get_historical_balance_at_time(self, timestamp: int) -> float:
+        """Get historical balance score at specific timestamp."""
+        for record in reversed(self.chemical_history):
+            if record["timestamp"] <= timestamp:
+                return record.get("balance_score", 0.5)
+        return 0.5
+    
+    def _get_dominant_chemicals(self) -> List[str]:
+        """Get the top 3 dominant chemicals by level."""
+        sorted_chemicals = sorted(
+            self.chemicals.items(),
+            key=lambda x: x[1],
+            reverse=True
+        )
+        return [chem[0] for chem in sorted_chemicals[:3]]
+    
     def serialize(self) -> Dict[str, Any]:
-        """Serialize neurochemical system state."""
+        """Serialize enhanced neurochemical system state."""
         base_data = super().serialize()
         base_data.update({
             "chemicals": self.chemicals.copy(),
             "compassion_amplifier": self.compassion_amplifier,
-            "wisdom_integrator": self.wisdom_integrator
+            "wisdom_integrator": self.wisdom_integrator,
+            "energy_wisdom_level": self.energy_wisdom_level,
+            "natural_rhythm_cycle": self.natural_rhythm_cycle,
+            "balance_score": self._calculate_balance_score(),
+            "rest_quality_count": len(self.rest_quality_history),
+            "collaborative_bonds": len(self.collaborative_rest_bonds)
         })
         return base_data
 
