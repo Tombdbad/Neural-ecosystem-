@@ -11,6 +11,237 @@ from typing import Dict, List, Any, Optional, Tuple
 
 class SystemResourceManager:
     """
+    System-wide resource management for the Neural Ecosystem.
+    
+    Monitors CPU, memory, and performance metrics while providing
+    adaptive scaling based on hardware constraints.
+    """
+    
+    def __init__(self, model):
+        """
+        Initialize system resource manager.
+        
+        Args:
+            model: The Mesa model instance
+        """
+        self.model = model
+        
+        # Performance tracking
+        self.cpu_usage_history = []
+        self.memory_usage_history = []
+        self.fps_history = []
+        self.last_step_time = time.time()
+        
+        # Performance thresholds
+        self.cpu_threshold_high = 80.0
+        self.memory_threshold_high = 85.0
+        self.target_fps = 10.0
+        
+        # System state
+        self.performance_mode = "NORMAL"  # NORMAL, OPTIMIZED, MINIMAL
+        self.system_health = 1.0
+        
+        print("SystemResourceManager initialized - monitoring system resources")
+        self._log_initial_system_state()
+    
+    def _log_initial_system_state(self):
+        """Log initial system resource state."""
+        cpu_percent = psutil.cpu_percent(interval=0.1)
+        memory = psutil.virtual_memory()
+        
+        print(f"Initial system check:")
+        print(f"  CPU Usage: {cpu_percent}%")
+        print(f"  Memory Usage: {memory.percent}%")
+        print(f"  Available Memory: {memory.available / (1024**3):.2f} GB")
+        print(f"  Performance mode: {self.performance_mode}")
+    
+    def monitor_resources(self) -> Dict[str, float]:
+        """
+        Monitor current system resource usage.
+        
+        Returns:
+            dict: Current resource usage metrics
+        """
+        # CPU monitoring
+        cpu_percent = psutil.cpu_percent(interval=0.1)
+        
+        # Memory monitoring
+        memory = psutil.virtual_memory()
+        memory_percent = memory.percent
+        
+        # Calculate FPS
+        current_time = time.time()
+        time_delta = current_time - self.last_step_time
+        current_fps = 1.0 / time_delta if time_delta > 0 else 0
+        self.last_step_time = current_time
+        
+        # Store history
+        self.cpu_usage_history.append(cpu_percent)
+        self.memory_usage_history.append(memory_percent)
+        self.fps_history.append(current_fps)
+        
+        # Maintain history size
+        max_history = 50
+        if len(self.cpu_usage_history) > max_history:
+            self.cpu_usage_history.pop(0)
+            self.memory_usage_history.pop(0)
+            self.fps_history.pop(0)
+        
+        return {
+            "cpu_usage": cpu_percent,
+            "memory_usage": memory_percent,
+            "current_fps": current_fps,
+            "available_memory_gb": memory.available / (1024**3)
+        }
+    
+    def adaptive_scaling(self, metrics: Dict[str, float]):
+        """
+        Implement adaptive scaling based on resource usage.
+        
+        Args:
+            metrics (dict): Current resource metrics
+        """
+        cpu_usage = metrics["cpu_usage"]
+        memory_usage = metrics["memory_usage"]
+        current_fps = metrics["current_fps"]
+        
+        # Determine performance mode based on resource usage
+        if cpu_usage > self.cpu_threshold_high or memory_usage > self.memory_threshold_high:
+            if self.performance_mode != "MINIMAL":
+                print(f"High resource usage detected - switching to MINIMAL mode")
+                self.performance_mode = "MINIMAL"
+        elif cpu_usage > 60 or memory_usage > 70:
+            if self.performance_mode != "OPTIMIZED":
+                print(f"Moderate resource usage - switching to OPTIMIZED mode")
+                self.performance_mode = "OPTIMIZED"
+        else:
+            if self.performance_mode != "NORMAL":
+                print(f"Resources available - switching to NORMAL mode")
+                self.performance_mode = "NORMAL"
+        
+        # Adjust system parameters based on mode
+        self._apply_performance_mode()
+    
+    def _apply_performance_mode(self):
+        """Apply performance optimizations based on current mode."""
+        if self.performance_mode == "MINIMAL":
+            # Reduce update frequencies and complexity
+            self.target_fps = 5.0
+        elif self.performance_mode == "OPTIMIZED":
+            # Moderate optimizations
+            self.target_fps = 7.0
+        else:  # NORMAL
+            # Full performance
+            self.target_fps = 10.0
+    
+    def get_system_health(self) -> float:
+        """
+        Calculate overall system health score.
+        
+        Returns:
+            float: Health score (0.0 to 1.0)
+        """
+        if not self.cpu_usage_history or not self.memory_usage_history:
+            return 1.0
+        
+        # Calculate average resource usage
+        avg_cpu = np.mean(self.cpu_usage_history[-10:])  # Last 10 measurements
+        avg_memory = np.mean(self.memory_usage_history[-10:])
+        
+        # Health decreases with high resource usage
+        cpu_health = max(0, 1.0 - (avg_cpu / 100.0))
+        memory_health = max(0, 1.0 - (avg_memory / 100.0))
+        
+        # FPS health
+        if self.fps_history:
+            avg_fps = np.mean(self.fps_history[-10:])
+            fps_health = min(1.0, avg_fps / self.target_fps)
+        else:
+            fps_health = 1.0
+        
+        # Combined health score
+        self.system_health = (cpu_health + memory_health + fps_health) / 3.0
+        return self.system_health
+    
+    def get_performance_stats(self) -> Dict[str, Any]:
+        """
+        Get comprehensive performance statistics.
+        
+        Returns:
+            dict: Performance statistics
+        """
+        metrics = self.monitor_resources()
+        
+        return {
+            "current_fps": metrics["current_fps"],
+            "target_fps": self.target_fps,
+            "cpu_usage": metrics["cpu_usage"],
+            "memory_usage": metrics["memory_usage"],
+            "available_memory_gb": metrics["available_memory_gb"],
+            "performance_mode": self.performance_mode,
+            "system_health": self.get_system_health(),
+            "avg_cpu_usage": np.mean(self.cpu_usage_history) if self.cpu_usage_history else 0,
+            "avg_memory_usage": np.mean(self.memory_usage_history) if self.memory_usage_history else 0,
+            "avg_fps": np.mean(self.fps_history) if self.fps_history else 0
+        }
+    
+    def step(self):
+        """Update resource manager for one simulation step."""
+        # Monitor current resources
+        metrics = self.monitor_resources()
+        
+        # Apply adaptive scaling
+        self.adaptive_scaling(metrics)
+        
+        # Log performance issues if detected
+        if metrics["cpu_usage"] > self.cpu_threshold_high:
+            print(f"Warning: High CPU usage: {metrics['cpu_usage']:.1f}%")
+        
+        if metrics["memory_usage"] > self.memory_threshold_high:
+            print(f"Warning: High memory usage: {metrics['memory_usage']:.1f}%")
+    
+    def optimize_for_replit(self):
+        """Apply Replit-specific optimizations."""
+        print("Applying Replit environment optimizations...")
+        
+        # Conservative settings for shared environment
+        self.cpu_threshold_high = 70.0
+        self.memory_threshold_high = 75.0
+        self.target_fps = 8.0
+        
+        print("Replit optimizations applied")
+    
+    def get_resource_recommendations(self) -> List[str]:
+        """
+        Get recommendations for resource optimization.
+        
+        Returns:
+            list: List of optimization recommendations
+        """
+        recommendations = []
+        
+        if self.cpu_usage_history:
+            avg_cpu = np.mean(self.cpu_usage_history[-10:])
+            if avg_cpu > 75:
+                recommendations.append("Consider reducing agent count or simulation complexity")
+            elif avg_cpu < 30:
+                recommendations.append("Resources available - can increase simulation complexity")
+        
+        if self.memory_usage_history:
+            avg_memory = np.mean(self.memory_usage_history[-10:])
+            if avg_memory > 80:
+                recommendations.append("High memory usage - consider limiting history sizes")
+        
+        if self.fps_history:
+            avg_fps = np.mean(self.fps_history[-10:])
+            if avg_fps < self.target_fps * 0.8:
+                recommendations.append("Low FPS detected - performance optimizations recommended")
+        
+        return recommendations
+
+
+class SystemResourceManager:
+    """
     System-level resource manager for the Neural Ecosystem.
     
     Monitors CPU, memory, and system resources to ensure optimal
