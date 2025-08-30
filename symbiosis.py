@@ -257,12 +257,80 @@ class KnowledgeKeeper:
             # Perform symbiotic learning
             self.symbiotic_learning(list(self.model.agents))
     
+    def receive_generational_wisdom(self, wisdom_package: Dict[str, Any]):
+        """
+        Receive and integrate wisdom from entities for cross-generational transfer.
+        
+        Args:
+            wisdom_package (dict): Package of wisdom from an entity
+        """
+        if not hasattr(self, 'generational_wisdom'):
+            self.generational_wisdom = []
+        
+        # Add timestamp for tracking
+        wisdom_package['received_at'] = self.model.steps
+        
+        # Store the wisdom package
+        self.generational_wisdom.append(wisdom_package)
+        
+        # Analyze and integrate patterns from the wisdom
+        self._integrate_wisdom_patterns(wisdom_package)
+        
+        # Limit storage to prevent memory overflow
+        if len(self.generational_wisdom) > 100:
+            self.generational_wisdom.pop(0)
+        
+        print(f"Knowledge Keeper received wisdom from Entity {wisdom_package.get('contributor_id', 'unknown')} - " +
+              f"Values: {list(wisdom_package.get('core_values', {}).keys())}, " +
+              f"Character Level: {wisdom_package.get('character_development_level', 0):.2f}")
+    
+    def _integrate_wisdom_patterns(self, wisdom_package: Dict[str, Any]):
+        """
+        Integrate wisdom patterns into the knowledge base.
+        
+        Args:
+            wisdom_package (dict): Wisdom package from entity
+        """
+        # Extract valuable patterns from successful experiences
+        successful_patterns = wisdom_package.get('successful_patterns', [])
+        
+        for pattern in successful_patterns:
+            pattern_key = f"wisdom_pattern_{len(self.wisdom_accumulation)}"
+            
+            self.wisdom_accumulation[pattern_key] = {
+                "pattern_type": "generational_wisdom",
+                "success_score": pattern.get('success_score', 0.5),
+                "motivation_components": pattern.get('motivation_components', {}),
+                "context": pattern.get('context', {}),
+                "contributor": wisdom_package.get('contributor_id'),
+                "received_at": self.model.steps
+            }
+        
+        # Track value evolution patterns
+        core_values = wisdom_package.get('core_values', {})
+        if core_values:
+            if not hasattr(self, 'value_evolution_tracking'):
+                self.value_evolution_tracking = {}
+            
+            contributor_id = wisdom_package.get('contributor_id', 'unknown')
+            if contributor_id not in self.value_evolution_tracking:
+                self.value_evolution_tracking[contributor_id] = []
+            
+            self.value_evolution_tracking[contributor_id].append({
+                "timestamp": self.model.steps,
+                "values": core_values.copy(),
+                "character_level": wisdom_package.get('character_development_level', 0.0)
+            })
+    
     def get_system_insights(self) -> Dict[str, Any]:
         """Get current system insights and learning progress."""
+        generational_wisdom_count = len(getattr(self, 'generational_wisdom', []))
+        
         return {
             "total_observations": len(self.interaction_history),
             "patterns_learned": len(self.wisdom_accumulation),
             "social_insights": len(self.social_insights),
+            "generational_wisdom_received": generational_wisdom_count,
             "learning_progress": min(1.0, len(self.wisdom_accumulation) / 100.0),
             "pattern_recognition": self.pattern_recognition()
         }
