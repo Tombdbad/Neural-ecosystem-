@@ -24,8 +24,9 @@ class SocialKnowledgeKeeper:
     - Temporal pattern recognition over months
     """
     
-    def __init__(self, model_name: str = "llama3.2:3b"):
+    def __init__(self, model=None, model_name: str = "llama3.2:3b"):
         """Initialize the Social Knowledge Keeper with dual LLM architecture."""
+        self.model = model
         self.model_name = model_name
         self.social_prefrontal_cortex = None  # For relationship analysis
         self.social_limbic_system = None      # For emotions/trust

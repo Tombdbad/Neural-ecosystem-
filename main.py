@@ -46,7 +46,7 @@ class NeuralEcosystem(mesa.Model):
         self.knowledge_keeper = KnowledgeKeeper(self)
         self.emergence_tracker = EmergenceTracker(self)
         self.resource_manager = SystemResourceManager(self)
-        self.social_knowledge_keeper = SocialKnowledgeKeeper()  # Initialize SocialKnowledgeKeeper
+        self.social_knowledge_keeper = SocialKnowledgeKeeper(self)  # Initialize SocialKnowledgeKeeper
         print("SocialKnowledgeKeeper initialized - dual LLM social dynamics analysis") # Added print statement
 
         # Initialize data collector for Mesa 3.2.0

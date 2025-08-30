@@ -785,6 +785,28 @@ class SystemResourceManager:
         """Get current system health score (0.0 to 1.0)."""
         return self.system_health
     
+    def get_performance_stats(self) -> Dict[str, Any]:
+        """
+        Get performance statistics for dashboard monitoring.
+        
+        Returns:
+            dict: Performance metrics and statistics
+        """
+        current_metrics = self.monitor_resources()
+        
+        return {
+            "current_fps": 1.0 / max(0.1, time.time() - self.last_optimization),
+            "target_fps": self.target_fps,
+            "cpu_usage": current_metrics.get("cpu_percent", 0),
+            "memory_usage": current_metrics.get("memory_percent", 0),
+            "available_memory_gb": current_metrics.get("available_memory_gb", 0),
+            "performance_mode": self.performance_mode,
+            "system_health": self.system_health,
+            "avg_cpu_usage": np.mean(self.cpu_usage_history) if self.cpu_usage_history else 0,
+            "avg_memory_usage": np.mean(self.memory_usage_history) if self.memory_usage_history else 0,
+            "scaling_factor": self.scaling_factor
+        }
+
     def get_resource_report(self) -> Dict[str, Any]:
         """
         Get comprehensive resource usage report.
