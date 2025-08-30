@@ -60,6 +60,436 @@ class ComponentBase:
             self.last_updated = self.owner.model.steps
 
 
+class NeuralNetworkSystem(ComponentBase):
+    """
+    16-node neural network system optimized for Replit with experience-driven learning.
+    
+    Implements natural perspective development through relationship-based wisdom,
+    curiosity-driven exploration, and collaborative learning amplifiers.
+    """
+    
+    def __init__(self, owner):
+        """
+        Initialize the neural network system.
+        
+        Args:
+            owner: The entity that owns this neural network
+        """
+        super().__init__(owner)
+        
+        # 16-node network architecture (4x4 grid for efficiency)
+        self.network_size = 16
+        self.nodes = np.random.uniform(0.3, 0.7, self.network_size)  # Initial balanced activation
+        self.connections = np.random.uniform(-0.1, 0.1, (self.network_size, self.network_size))
+        
+        # Make connections symmetric and zero diagonal
+        self.connections = (self.connections + self.connections.T) / 2
+        np.fill_diagonal(self.connections, 0)
+        
+        # Experience-driven learning components
+        self.experience_memory = []
+        self.perspective_weights = np.ones(self.network_size) * 0.5
+        self.learning_rate = 0.02  # Optimized for Replit performance
+        
+        # Perspective development tracking
+        self.perspective_breadth = 0.5  # How broad the entity's perspectives are
+        self.open_mindedness = 0.6  # Receptivity to new viewpoints
+        self.wisdom_integration = 0.4  # Ability to synthesize perspectives
+        
+        # Relationship-based learning
+        self.relationship_learning_history = {}
+        self.collaborative_insights = []
+        
+        # Curiosity and exploration
+        self.curiosity_patterns = np.zeros(self.network_size)
+        self.exploration_rewards = []
+        
+        # Temporal tracking for neural evolution
+        self.neural_evolution_history = []
+        self.perspective_development_timeline = []
+        
+        print(f"NeuralNetworkSystem initialized - 16 nodes, perspective breadth: {self.perspective_breadth:.3f}")
+    
+    def experience_driven_learning(self, experience_data: Dict):
+        """
+        Learn and adapt based on experience, discovering perspective values.
+        
+        Args:
+            experience_data (dict): Information about the experience
+        """
+        experience_type = experience_data.get("type", "neutral")
+        emotional_impact = experience_data.get("emotional_impact", 0.0)
+        social_context = experience_data.get("social_context", False)
+        
+        # Store experience for learning
+        self.experience_memory.append({
+            "timestamp": self.last_updated,
+            "type": experience_type,
+            "impact": emotional_impact,
+            "social": social_context,
+            "perspective_state": self.perspective_breadth
+        })
+        
+        # Manage memory size for Replit optimization
+        if len(self.experience_memory) > 100:
+            self.experience_memory.pop(0)
+        
+        # Adjust neural activation based on experience
+        impact_strength = min(abs(emotional_impact), 0.3)  # Limit for stability
+        
+        if experience_type == "social" and social_context:
+            # Social experiences enhance perspective breadth
+            self.perspective_breadth += impact_strength * 0.1
+            self._adjust_social_nodes(emotional_impact)
+        
+        elif experience_type == "exploration":
+            # Exploration experiences enhance curiosity patterns
+            self._adjust_exploration_nodes(emotional_impact)
+            self.open_mindedness += impact_strength * 0.05
+        
+        elif experience_type == "challenge":
+            # Challenges enhance wisdom integration
+            self.wisdom_integration += impact_strength * 0.08
+            self._adjust_wisdom_nodes(emotional_impact)
+        
+        # Update perspective weights based on learning
+        self._update_perspective_weights(experience_data)
+        
+        # Clip values to maintain stability
+        self.perspective_breadth = np.clip(self.perspective_breadth, 0.1, 1.0)
+        self.open_mindedness = np.clip(self.open_mindedness, 0.1, 1.0)
+        self.wisdom_integration = np.clip(self.wisdom_integration, 0.1, 1.0)
+    
+    def relationship_based_wisdom(self, other_entity, interaction_quality: float):
+        """
+        Evolve neural patterns through relationship interactions.
+        
+        Args:
+            other_entity: The entity being interacted with
+            interaction_quality (float): Quality of the interaction (0-1)
+        """
+        other_id = getattr(other_entity, 'unique_id', 'unknown')
+        
+        # Initialize relationship learning history
+        if other_id not in self.relationship_learning_history:
+            self.relationship_learning_history[other_id] = {
+                "interactions": 0,
+                "total_quality": 0.0,
+                "perspective_exchanges": 0,
+                "wisdom_gained": 0.0
+            }
+        
+        # Update relationship metrics
+        rel_history = self.relationship_learning_history[other_id]
+        rel_history["interactions"] += 1
+        rel_history["total_quality"] += interaction_quality
+        
+        # Learn from high-quality interactions
+        if interaction_quality > 0.6:
+            rel_history["perspective_exchanges"] += 1
+            
+            # Cross-pollination of neural patterns (limited for stability)
+            if hasattr(other_entity, 'neural_network'):
+                other_network = other_entity.neural_network
+                learning_strength = min(interaction_quality * 0.1, 0.05)
+                
+                # Exchange perspective insights
+                for i in range(min(8, self.network_size)):  # Limited exchange for performance
+                    if other_network.perspective_weights[i] > self.perspective_weights[i]:
+                        self.perspective_weights[i] += learning_strength
+                
+                # Mutual wisdom development
+                wisdom_exchange = (self.wisdom_integration + other_network.wisdom_integration) / 2
+                self.wisdom_integration += (wisdom_exchange - self.wisdom_integration) * 0.02
+                rel_history["wisdom_gained"] += learning_strength
+        
+        # Relationship-based perspective broadening
+        avg_quality = rel_history["total_quality"] / rel_history["interactions"]
+        if avg_quality > 0.7 and rel_history["interactions"] > 3:
+            self.perspective_breadth += 0.001  # Gradual development
+    
+    def curiosity_driven_exploration(self, exploration_context: Dict):
+        """
+        Enhance neural patterns through curiosity and exploration of new viewpoints.
+        
+        Args:
+            exploration_context (dict): Context about the exploration
+        """
+        novelty_level = exploration_context.get("novelty", 0.5)
+        discovery_value = exploration_context.get("discovery_value", 0.3)
+        cognitive_challenge = exploration_context.get("cognitive_challenge", 0.4)
+        
+        # Update curiosity patterns
+        curiosity_activation = min(novelty_level * 0.2, 0.1)
+        exploration_nodes = np.random.choice(self.network_size, size=4, replace=False)
+        
+        for node_idx in exploration_nodes:
+            self.curiosity_patterns[node_idx] += curiosity_activation
+            self.nodes[node_idx] = np.clip(
+                self.nodes[node_idx] + curiosity_activation * 0.5, 
+                0.0, 1.0
+            )
+        
+        # Record exploration reward
+        exploration_reward = discovery_value * cognitive_challenge
+        self.exploration_rewards.append({
+            "timestamp": self.last_updated,
+            "novelty": novelty_level,
+            "reward": exploration_reward,
+            "nodes_activated": len(exploration_nodes)
+        })
+        
+        # Manage reward history for performance
+        if len(self.exploration_rewards) > 50:
+            self.exploration_rewards.pop(0)
+        
+        # Enhance open-mindedness through successful exploration
+        if exploration_reward > 0.5:
+            self.open_mindedness += exploration_reward * 0.03
+    
+    def perspective_enrichment_rewards(self):
+        """
+        Generate intrinsic rewards for open-mindedness and perspective diversity.
+        
+        Returns:
+            float: Reward value for perspective enrichment
+        """
+        # Calculate perspective diversity across network
+        node_variance = np.var(self.nodes)
+        perspective_diversity = min(node_variance * 2.0, 1.0)
+        
+        # Reward for maintained open-mindedness
+        openness_reward = self.open_mindedness * 0.3
+        
+        # Reward for perspective breadth development
+        breadth_reward = self.perspective_breadth * 0.4
+        
+        # Bonus for wisdom integration
+        integration_bonus = self.wisdom_integration * 0.2
+        
+        total_reward = openness_reward + breadth_reward + integration_bonus + perspective_diversity * 0.1
+        
+        # Apply reward to strengthen positive neural patterns
+        if total_reward > 0.5:
+            self._strengthen_positive_patterns(total_reward * 0.1)
+        
+        return total_reward
+    
+    def collaborative_learning_amplifiers(self, collaboration_context: Dict):
+        """
+        Amplify learning through collaborative teaching and shared discovery.
+        
+        Args:
+            collaboration_context (dict): Information about the collaboration
+        """
+        collaboration_type = collaboration_context.get("type", "general")
+        participants = collaboration_context.get("participants", 1)
+        teaching_component = collaboration_context.get("teaching", False)
+        learning_component = collaboration_context.get("learning", False)
+        
+        amplification_factor = 1.0
+        
+        # Teaching amplifies own understanding
+        if teaching_component:
+            amplification_factor += 0.3
+            self.wisdom_integration += 0.02
+            
+            # Record collaborative insight
+            self.collaborative_insights.append({
+                "timestamp": self.last_updated,
+                "type": "teaching",
+                "participants": participants,
+                "wisdom_gain": 0.02
+            })
+        
+        # Learning from others amplifies perspective breadth
+        if learning_component:
+            amplification_factor += 0.2
+            self.perspective_breadth += 0.015
+        
+        # Group collaboration enhances neural plasticity
+        if participants > 2:
+            amplification_factor += min(participants * 0.1, 0.5)
+            self._enhance_neural_plasticity(amplification_factor * 0.05)
+        
+        # Apply amplification to recent learning
+        if len(self.experience_memory) > 0:
+            recent_experience = self.experience_memory[-1]
+            recent_experience["amplified"] = True
+            recent_experience["amplification_factor"] = amplification_factor
+        
+        return amplification_factor
+    
+    def wisdom_through_relationship(self, relationship_data: Dict):
+        """
+        Develop neural plasticity and wisdom through deep connections.
+        
+        Args:
+            relationship_data (dict): Information about the relationship
+        """
+        relationship_depth = relationship_data.get("depth", 0.5)
+        trust_level = relationship_data.get("trust", 0.5)
+        emotional_bond = relationship_data.get("emotional_bond", 0.5)
+        shared_experiences = relationship_data.get("shared_experiences", 0)
+        
+        # Deep relationships enhance neural plasticity
+        plasticity_enhancement = (relationship_depth + trust_level + emotional_bond) / 3.0
+        
+        if plasticity_enhancement > 0.7:
+            # Strengthen connection patterns for wisdom development
+            wisdom_nodes = np.random.choice(self.network_size, size=6, replace=False)
+            for node_idx in wisdom_nodes:
+                # Gradually strengthen wisdom-related connections
+                for other_idx in wisdom_nodes:
+                    if node_idx != other_idx:
+                        self.connections[node_idx][other_idx] += plasticity_enhancement * 0.01
+                        self.connections[node_idx][other_idx] = np.clip(
+                            self.connections[node_idx][other_idx], -0.5, 0.5
+                        )
+        
+        # Shared experiences compound wisdom development
+        if shared_experiences > 5:
+            self.wisdom_integration += min(shared_experiences * 0.002, 0.05)
+        
+        # Record relationship wisdom development
+        self.neural_evolution_history.append({
+            "timestamp": self.last_updated,
+            "type": "relationship_wisdom",
+            "plasticity_gain": plasticity_enhancement,
+            "wisdom_integration": self.wisdom_integration,
+            "perspective_breadth": self.perspective_breadth
+        })
+    
+    def step(self):
+        """Update neural network state each simulation step."""
+        super().step()
+        
+        # Natural neural activity and stabilization
+        self._natural_neural_activity()
+        
+        # Record temporal evolution
+        if self.last_updated % 10 == 0:  # Every 10 steps for performance
+            self.perspective_development_timeline.append({
+                "step": self.last_updated,
+                "perspective_breadth": self.perspective_breadth,
+                "open_mindedness": self.open_mindedness,
+                "wisdom_integration": self.wisdom_integration,
+                "network_complexity": np.mean(np.abs(self.connections))
+            })
+            
+            # Maintain timeline size
+            if len(self.perspective_development_timeline) > 100:
+                self.perspective_development_timeline.pop(0)
+    
+    def _adjust_social_nodes(self, emotional_impact: float):
+        """Adjust neural nodes based on social experience."""
+        social_nodes = [0, 1, 4, 5]  # Designated social processing nodes
+        adjustment = min(abs(emotional_impact) * 0.1, 0.05)
+        
+        for node_idx in social_nodes:
+            if emotional_impact > 0:
+                self.nodes[node_idx] += adjustment
+            else:
+                self.nodes[node_idx] -= adjustment * 0.5  # Gentler negative adjustment
+            self.nodes[node_idx] = np.clip(self.nodes[node_idx], 0.0, 1.0)
+    
+    def _adjust_exploration_nodes(self, emotional_impact: float):
+        """Adjust neural nodes based on exploration experience."""
+        exploration_nodes = [2, 3, 6, 7]  # Designated exploration processing nodes
+        adjustment = min(abs(emotional_impact) * 0.08, 0.04)
+        
+        for node_idx in exploration_nodes:
+            self.nodes[node_idx] += adjustment  # Exploration always positive
+            self.nodes[node_idx] = np.clip(self.nodes[node_idx], 0.0, 1.0)
+    
+    def _adjust_wisdom_nodes(self, emotional_impact: float):
+        """Adjust neural nodes based on wisdom-building experience."""
+        wisdom_nodes = [8, 9, 12, 13]  # Designated wisdom processing nodes
+        adjustment = min(abs(emotional_impact) * 0.06, 0.03)
+        
+        for node_idx in wisdom_nodes:
+            self.nodes[node_idx] += adjustment
+            self.nodes[node_idx] = np.clip(self.nodes[node_idx], 0.0, 1.0)
+    
+    def _update_perspective_weights(self, experience_data: Dict):
+        """Update perspective weights based on experience."""
+        experience_type = experience_data.get("type", "neutral")
+        emotional_impact = experience_data.get("emotional_impact", 0.0)
+        
+        # Different experiences affect different perspective weights
+        if experience_type == "social":
+            self.perspective_weights[0:4] += abs(emotional_impact) * 0.01
+        elif experience_type == "exploration":
+            self.perspective_weights[4:8] += abs(emotional_impact) * 0.01
+        elif experience_type == "challenge":
+            self.perspective_weights[8:12] += abs(emotional_impact) * 0.01
+        else:
+            self.perspective_weights[12:16] += abs(emotional_impact) * 0.005
+        
+        # Normalize weights to prevent explosion
+        self.perspective_weights = np.clip(self.perspective_weights, 0.1, 2.0)
+    
+    def _strengthen_positive_patterns(self, strength: float):
+        """Strengthen positive neural patterns based on rewards."""
+        # Identify highly active nodes
+        active_nodes = np.where(self.nodes > 0.6)[0]
+        
+        if len(active_nodes) > 0:
+            for node_idx in active_nodes:
+                # Strengthen connections between active nodes
+                for other_idx in active_nodes:
+                    if node_idx != other_idx:
+                        self.connections[node_idx][other_idx] += strength
+                        self.connections[node_idx][other_idx] = np.clip(
+                            self.connections[node_idx][other_idx], -0.5, 0.5
+                        )
+    
+    def _enhance_neural_plasticity(self, enhancement_factor: float):
+        """Enhance neural plasticity for better learning."""
+        # Add small random variations to promote plasticity
+        plasticity_noise = np.random.uniform(
+            -enhancement_factor, enhancement_factor, 
+            (self.network_size, self.network_size)
+        )
+        
+        # Apply to connections with limits
+        self.connections += plasticity_noise * 0.1
+        self.connections = np.clip(self.connections, -0.5, 0.5)
+        
+        # Maintain symmetry and zero diagonal
+        self.connections = (self.connections + self.connections.T) / 2
+        np.fill_diagonal(self.connections, 0)
+    
+    def _natural_neural_activity(self):
+        """Simulate natural neural activity and stabilization."""
+        # Apply activation decay for natural stabilization
+        self.nodes *= 0.99
+        
+        # Apply connection influences
+        activation_input = np.dot(self.connections, self.nodes) * 0.1
+        self.nodes += activation_input
+        
+        # Maintain bounds
+        self.nodes = np.clip(self.nodes, 0.0, 1.0)
+        
+        # Natural curiosity baseline
+        self.curiosity_patterns *= 0.98  # Gradual decay
+    
+    def get_neural_state(self) -> Dict:
+        """Get current neural network state for analysis."""
+        return {
+            "perspective_breadth": self.perspective_breadth,
+            "open_mindedness": self.open_mindedness,
+            "wisdom_integration": self.wisdom_integration,
+            "network_activity": np.mean(self.nodes),
+            "connection_strength": np.mean(np.abs(self.connections)),
+            "curiosity_level": np.mean(self.curiosity_patterns),
+            "experience_count": len(self.experience_memory),
+            "relationship_count": len(self.relationship_learning_history),
+            "collaborative_insights": len(self.collaborative_insights)
+        }
+
+
 class NeuralComponent(ComponentBase):
     """
     16-node neural network component with experience-based learning.
