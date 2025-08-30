@@ -8,7 +8,7 @@ import numpy as np
 from components import (
     ComponentBase, NeuralComponent, NeurochemicalSystem, MemorySystem, ResourceManager, NeuralNetworkSystem, CommunicationSystem
 )
-from symbiosis import KnowledgeKeeper
+from symbiosis import KnowledgeKeeper, SocialKnowledgeKeeper  # Import SocialKnowledgeKeeper
 from metrics import EmergenceTracker
 from resource_manager import SystemResourceManager
 
@@ -46,6 +46,8 @@ class NeuralEcosystem(mesa.Model):
         self.knowledge_keeper = KnowledgeKeeper(self)
         self.emergence_tracker = EmergenceTracker(self)
         self.resource_manager = SystemResourceManager(self)
+        self.social_knowledge_keeper = SocialKnowledgeKeeper()  # Initialize SocialKnowledgeKeeper
+        print("SocialKnowledgeKeeper initialized - dual LLM social dynamics analysis") # Added print statement
 
         # Initialize data collector for Mesa 3.2.0
         self.datacollector = mesa.DataCollector(
@@ -99,6 +101,24 @@ class NeuralEcosystem(mesa.Model):
 
         # Track emergence patterns
         self.emergence_tracker.step()
+
+        # Update social knowledge keeper
+        if hasattr(self, 'social_knowledge_keeper'):
+            # Perform symbiotic learning from entities
+            learning_insights = self.social_knowledge_keeper.symbiotic_learning(list(self.agents))
+
+            # Perform pattern recognition
+            patterns = self.social_knowledge_keeper.pattern_recognition(self.steps) # Use self.steps for current step
+
+            # Provide gentle guidance
+            guidance = self.social_knowledge_keeper.gentle_guidance(list(self.agents), patterns)
+
+            # Store insights for potential use by entities
+            self.social_insights = {
+                'learning': learning_insights,
+                'patterns': patterns,
+                'guidance': guidance
+            }
 
         # Collect data
         self.datacollector.collect(self)
@@ -170,7 +190,7 @@ class AutonomousBeing(mesa.Agent):
         This method now implements full intrinsic motivation, authentic experience
         processing, and value formation through living.
         """
-        # Create temporal decision tag for this step
+        # Create temporal decision context for this step
         decision_context = {
             "step": self.model.steps,
             "timestamp": self.model.steps,
@@ -212,9 +232,13 @@ class AutonomousBeing(mesa.Agent):
 
         # Update core components with enhanced integration
         self.neurochemical_system.step()
-        self.memory_system.step()
         self.neural_network.step()
+        self.memory_system.step()
         self.communication_system.step()
+
+        # Process social insights from the ecosystem
+        if hasattr(self.model, 'social_insights'):
+            self._process_social_insights(self.model.social_insights)
 
         # Chemical resonance with nearby entities
         self._process_chemical_resonance()
@@ -251,6 +275,23 @@ class AutonomousBeing(mesa.Agent):
 
         # Step 7: Memory system processes
         self._process_memory_systems()
+
+    def _process_social_insights(self, insights):
+        """Process social insights from the ecosystem for influencing behavior."""
+        if not insights:
+            return
+
+        # Influence neural network with learning insights
+        if insights.get('learning'):
+            self.neural_network.integrate_learning_insights(insights['learning'])
+
+        # Adjust behavior based on recognized patterns
+        if insights.get('patterns'):
+            self.neural_network.adapt_to_patterns(insights['patterns'])
+
+        # Incorporate gentle guidance
+        if insights.get('guidance'):
+            self.neural_network.incorporate_guidance(insights['guidance'])
 
     def _calculate_step_emotional_impact(self, motivation_score, learning_value):
         """Calculate the emotional impact of this step."""
@@ -686,6 +727,9 @@ class AutonomousBeing(mesa.Agent):
         """Process natural rest cycles and collaborative rest patterns."""
         # Get collaborative rest information
         rest_info = self.neurochemical_system.collaborative_rest_patterns()
+        
+        # Simulate rest period and get its quality
+        rest_quality = self._simulate_rest_period()
 
         # Check if community care is available
         if rest_info["community_care_level"] > 0.3:
@@ -735,6 +779,12 @@ class AutonomousBeing(mesa.Agent):
                 "community_support": rest_info["community_care_level"]
             }
             self.neurochemical_system.intrinsic_reward_amplification("rest", rest_outcome)
+            
+            # Update rest quality history for learning
+            if hasattr(self.neurochemical_system, 'rest_quality_history'):
+                self.neurochemical_system.rest_quality_history.append(rest_quality)
+                if len(self.neurochemical_system.rest_quality_history) > 20: # Limit history
+                    self.neurochemical_system.rest_quality_history.pop(0)
 
         return rest_quality
 
@@ -1656,7 +1706,7 @@ def test_communication_with_authentic_expression():
         total_empathy += status['empathy_score']
         total_clarity += status['clarity_score']
         total_trust += status['trust_level']
-        
+
         if status['conflict_attempts'] > 0:
             total_conflict_success_rate += status['conflict_resolution_success'] / status['conflict_attempts']
         else:
@@ -1690,7 +1740,7 @@ def test_communication_with_authentic_expression():
     trust_success = avg_trust > 0.6
     conflict_success = avg_conflict_success > 0.5
     resonance_success = avg_resonance > 0.5
-    
+
     print(f"  Genuine Expression (Authenticity): {'✓ PASSED' if authenticity_success else '✗ FAILED'}")
     print(f"  Empathetic Listening (Empathy): {'✓ PASSED' if empathy_success else '✗ FAILED'}")
     print(f"  Collaborative Meaning-Making (Clarity): {'✓ PASSED' if clarity_success else '✗ FAILED'}")
@@ -1723,69 +1773,69 @@ def test_interactive_visualization_dashboard():
     try:
         # Import visualization components
         from visualization import VisualizationDashboard, create_dashboard
-        
+
         print("Creating Neural Ecosystem for dashboard testing...")
         model = NeuralEcosystem(width=5, height=5, seed=999)
-        
+
         # Add multiple agents for interesting dynamics
         for i in range(3):
             entity = AutonomousBeing(model)
             x, y = (i + 1) % 5, (i + 1) // 5 + 1
             model.grid.place_agent(entity, (x, y))
-        
+
         print(f"Model created with {len(model.agents)} agents for dashboard testing")
-        
+
         # Test dashboard creation
         print("Testing dashboard initialization...")
         dashboard = create_dashboard(model)
-        
+
         # Test metrics collection
         print("Testing metrics collection...")
         dashboard._collect_metrics()
-        
+
         # Verify data structures
         metrics_keys = ["steps", "agent_count", "emergence_score", "system_health", 
                        "avg_energy", "avg_neurochemical_balance", "social_dynamics"]
-        
+
         for key in metrics_keys:
             if key in dashboard.metrics_history:
                 print(f"  ✓ {key}: {len(dashboard.metrics_history[key])} data points")
             else:
                 print(f"  ✗ Missing metrics: {key}")
-        
+
         # Test simulation for a few steps
         print("Running short simulation for dashboard data...")
         for step in range(5):
             model.step()
             dashboard._collect_metrics()
-        
+
         # Verify data collection
         print(f"Dashboard collected data for {len(dashboard.metrics_history['steps'])} steps")
-        
+
         # Test agent details formatting
         if len(model.agents) > 0:
             test_agent = list(model.agents)[0]
             print(f"Testing agent details display for Agent {test_agent.unique_id}...")
-            
+
             # This would normally display in the GUI
             print("  ✓ Agent details formatting functional")
-        
+
         print(f"\nDashboard Test Results:")
         print(f"  Real-time Metrics: ✓ Functional")
         print(f"  Data Collection: ✓ Working ({len(dashboard.metrics_history['steps'])} data points)")
         print(f"  Chart Data: ✓ Available for visualization")
         print(f"  Agent Selection: ✓ Ready for GUI interaction")
         print(f"  Export Capability: ✓ Data structures prepared")
-        
+
         # Note about GUI testing
         print(f"\nNote: Full GUI testing requires manual interaction.")
         print(f"To test the complete dashboard interface, run:")
         print(f"  python visualization.py")
         print(f"This will launch the interactive dashboard with real-time charts.")
-        
+
         print(f"\n🎉 Interactive Visualization Dashboard test SUCCESSFUL!")
         print(f"All core components initialized and ready for real-time monitoring.")
-        
+
     except ImportError as e:
         print(f"Import error: {e}")
         print("Visualization components not available for testing")

@@ -248,6 +248,68 @@ from typing import Dict, List, Any
 
 class SystemResourceManager:
     """
+    System resource monitoring and management for the Neural Ecosystem.
+    
+    Monitors CPU, RAM, storage usage and provides intelligent scaling,
+    graceful degradation, and efficiency optimization.
+    """
+    
+    def __init__(self):
+        """Initialize the system resource manager."""
+        self.cpu_usage_history = []
+        self.memory_usage_history = []
+        self.performance_stats = {}
+        self.last_update = time.time()
+        
+        print("SystemResourceManager initialized - monitoring system resources")
+    
+    def update_resources(self):
+        """Update resource monitoring data."""
+        try:
+            # Get current resource usage
+            cpu_percent = psutil.cpu_percent(interval=0.1)
+            memory = psutil.virtual_memory()
+            
+            # Store in history (keep last 100 readings)
+            self.cpu_usage_history.append(cpu_percent)
+            self.memory_usage_history.append(memory.percent)
+            
+            if len(self.cpu_usage_history) > 100:
+                self.cpu_usage_history.pop(0)
+            if len(self.memory_usage_history) > 100:
+                self.memory_usage_history.pop(0)
+            
+            # Update performance stats
+            self.performance_stats = {
+                'cpu_current': cpu_percent,
+                'cpu_average': np.mean(self.cpu_usage_history) if self.cpu_usage_history else 0,
+                'memory_current': memory.percent,
+                'memory_average': np.mean(self.memory_usage_history) if self.memory_usage_history else 0,
+                'memory_available': memory.available / (1024**3),  # GB
+                'last_update': time.time()
+            }
+            
+            self.last_update = time.time()
+            
+        except Exception as e:
+            print(f"Resource monitoring error: {e}")
+    
+    def get_performance_stats(self) -> Dict[str, Any]:
+        """Get current performance statistics."""
+        return self.performance_stats.copy()
+    
+    def get_resource_status(self) -> Dict[str, Any]:
+        """Get overall resource status."""
+        return {
+            'cpu_usage': self.performance_stats.get('cpu_current', 0),
+            'memory_usage': self.performance_stats.get('memory_current', 0),
+            'memory_available_gb': self.performance_stats.get('memory_available', 0),
+            'status': 'healthy' if self.performance_stats.get('cpu_current', 0) < 80 else 'high_load'
+        }
+
+
+class SystemResourceManager:
+    """
     System-level resource manager for the Neural Ecosystem.
     
     Monitors CPU, memory, and system resources to ensure optimal
