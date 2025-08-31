@@ -475,6 +475,105 @@ class NeuralNetworkSystem(ComponentBase):
         # Natural curiosity baseline
         self.curiosity_patterns *= 0.98  # Gradual decay
 
+    def integrate_learning_insights(self, learning_insights):
+        """
+        Integrate learning insights from the social knowledge system.
+        
+        Args:
+            learning_insights: Learning insights from the social knowledge keeper
+        """
+        if not learning_insights:
+            return
+        
+        # Process relationship insights
+        relationship_insights = learning_insights.get('relationship_insights', [])
+        if relationship_insights:
+            # Enhance empathy and social neural pathways
+            self.perspective_breadth += 0.01
+            self._adjust_social_nodes(0.2)
+        
+        # Process emotional insights
+        emotional_insights = learning_insights.get('emotional_insights', [])
+        if emotional_insights:
+            # Strengthen emotional processing
+            self.open_mindedness += 0.01
+            
+        # Process integrated insights
+        integrated_insights = learning_insights.get('integrated_insights', [])
+        if integrated_insights:
+            # Enhance wisdom integration
+            self.wisdom_integration += 0.005
+            
+        # Apply learning score influence
+        learning_score = learning_insights.get('learning_score', 0.0)
+        if learning_score > 0.5:
+            self._strengthen_positive_patterns(learning_score * 0.05)
+
+    def adapt_to_patterns(self, patterns):
+        """
+        Adapt neural network behavior based on recognized patterns.
+        
+        Args:
+            patterns: Recognized patterns from the social knowledge keeper
+        """
+        if not patterns:
+            return
+            
+        # Process emerging patterns
+        emerging_patterns = patterns.get('emerging_patterns', [])
+        for pattern in emerging_patterns:
+            # Adapt to positive emerging patterns
+            if "trust" in str(pattern).lower() or "cooperation" in str(pattern).lower():
+                self.perspective_breadth += 0.005
+                
+        # Process stable patterns
+        stable_patterns = patterns.get('stable_patterns', [])
+        for pattern in stable_patterns:
+            # Reinforce stable positive patterns
+            if "communication" in str(pattern).lower() or "empathy" in str(pattern).lower():
+                self.wisdom_integration += 0.003
+                
+        # Process declining patterns
+        declining_patterns = patterns.get('declining_patterns', [])
+        for pattern in declining_patterns:
+            # Adjust to address declining patterns
+            if "resonance" in str(pattern).lower():
+                self.open_mindedness += 0.01
+                self._adjust_social_nodes(0.1)
+
+    def incorporate_guidance(self, guidance):
+        """
+        Incorporate gentle guidance from the social knowledge keeper.
+        
+        Args:
+            guidance: Guidance suggestions from the social knowledge keeper
+        """
+        if not guidance:
+            return
+            
+        # Process suggestions
+        suggestions = guidance.get('suggestions', [])
+        for suggestion in suggestions:
+            # Apply positive behavioral adjustments
+            self.perspective_breadth += 0.002
+            
+        # Process interventions
+        interventions = guidance.get('interventions', [])
+        if interventions:
+            # Enhance social responsiveness
+            self.open_mindedness += 0.005
+            
+        # Process support recommendations
+        support_recs = guidance.get('support_recommendations', [])
+        if support_recs:
+            # Strengthen collaborative pathways
+            self.wisdom_integration += 0.003
+            
+        # Apply effectiveness-based learning
+        effectiveness = guidance.get('effectiveness_score', 0.0)
+        if effectiveness > 0.6:
+            self._strengthen_positive_patterns(effectiveness * 0.03)
+
     def get_neural_state(self) -> Dict:
         """Get current neural network state for analysis."""
         return {
@@ -2359,6 +2458,34 @@ class CommunicationSystem(ComponentBase):
             }
             self.collaborative_meaning_making(conversation_context, sender_id)
     
+    def get_communication_state(self):
+        """
+        Get current communication state for analysis by social knowledge keeper.
+        
+        Returns:
+            dict: Communication state data
+        """
+        # Calculate average trust level
+        avg_trust = np.mean(list(self.trust_levels.values())) if self.trust_levels else 0.5
+        
+        # Calculate conflict resolution success rate
+        conflict_attempts = len([h for h in self.conflict_resolution_history 
+                               if h.get("approach", {}).get("growth_perspective", False)])
+        conflict_successes = len([h for h in self.conflict_resolution_history 
+                                if h.get("outcome", {}).get("relationship_deepening", False)])
+        conflict_success_rate = conflict_successes / max(1, conflict_attempts)
+        
+        return {
+            "trust_level": avg_trust,
+            "authenticity": self.expression_authenticity,
+            "empathy": self.empathy_resonance,
+            "messages_sent": getattr(self, 'messages_sent', 0),
+            "messages_received": getattr(self, 'messages_received', 0),
+            "emotional_resonance": self.connection_joy,
+            "conflict_resolution_success_rate": conflict_success_rate,
+            "clarity": min(1.0, 0.7 + len(self.shared_languages) * 0.1)
+        }
+
     def get_status(self):
         """
         Get current communication system status.
